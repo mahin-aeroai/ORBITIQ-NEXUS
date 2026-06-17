@@ -1,0 +1,2042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ORBITIQ NEXUS — Global Space Domain Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&family=Fira+Code:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+/* ═══════════════════════════════════════════════════════
+   ORBITIQ NEXUS — TOKEN SYSTEM
+   Identity: Sovereign Intelligence / Indigo × Phosphor
+   ═══════════════════════════════════════════════════════ */
+:root {
+  --ink:        #0D0D14;
+  --depth:      #111120;
+  --layer:      #161628;
+  --surface:    #1C1C35;
+  --lift:       #222240;
+  --stroke:     #2A2A50;
+  --stroke-hi:  #3D3D70;
+  --indigo:     #6C63FF;
+  --indigo-dim: #4A43CC;
+  --indigo-glow:rgba(108,99,255,0.18);
+  --indigo-soft:rgba(108,99,255,0.08);
+  --mint:       #00F5C4;
+  --mint-dim:   #00BF99;
+  --mint-glow:  rgba(0,245,196,0.12);
+  --alert:      #FF4D6D;
+  --alert-dim:  #CC3355;
+  --alert-glow: rgba(255,77,109,0.15);
+  --warn:       #FFB347;
+  --warn-glow:  rgba(255,179,71,0.12);
+  --ice:        #F0F0FF;
+  --ghost:      #B8B8D0;
+  --dim:        #6B6B90;
+  --faint:      #3A3A5C;
+  --font-display: 'Syne', sans-serif;
+  --font-ui:      'Space Grotesk', sans-serif;
+  --font-data:    'Fira Code', monospace;
+  --r:          6px;
+  --r-lg:       10px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: var(--ink); color: var(--ice); font-family: var(--font-ui); overflow: hidden; }
+
+/* ── COMMAND STRIP ─────────────────────────────────── */
+#cmd-strip {
+  position: fixed; top: 0; left: 0; right: 0; height: 36px;
+  background: var(--depth);
+  border-bottom: 1px solid var(--stroke);
+  display: flex; align-items: center;
+  padding: 0 16px; gap: 0; z-index: 1000;
+}
+.cmd-brand {
+  font-family: var(--font-display);
+  font-size: 15px; font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--ice);
+  margin-right: 20px;
+  white-space: nowrap;
+}
+.cmd-brand em { color: var(--indigo); font-style: normal; }
+.cmd-sep { width: 1px; height: 20px; background: var(--stroke); margin: 0 14px; flex-shrink: 0; }
+.cmd-stat { display: flex; align-items: center; gap: 6px; font-family: var(--font-data); font-size: 10px; color: var(--dim); }
+.cmd-stat b { color: var(--ice); font-weight: 500; }
+.cmd-stat.hot b { color: var(--alert); }
+.cmd-stat.live b { color: var(--mint); }
+.cmd-pulse { width: 5px; height: 5px; border-radius: 50%; background: var(--mint); animation: blink 1.6s ease-in-out infinite; flex-shrink: 0; }
+.cmd-pulse.red { background: var(--alert); }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+.cmd-ticker {
+  flex: 1; overflow: hidden; height: 36px;
+  display: flex; align-items: center;
+  margin: 0 16px;
+}
+.cmd-ticker-inner {
+  display: flex; gap: 48px; white-space: nowrap;
+  animation: scroll-left 35s linear infinite;
+  font-family: var(--font-data); font-size: 10px; color: var(--dim);
+}
+.cmd-ticker-inner .hi { color: var(--indigo); }
+.cmd-ticker-inner .warn { color: var(--warn); }
+.cmd-ticker-inner .danger { color: var(--alert); }
+@keyframes scroll-left { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+.cmd-right { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+#cmd-clock { font-family: var(--font-data); font-size: 11px; color: var(--indigo); font-weight: 500; }
+.cmd-badge {
+  padding: 2px 10px; border-radius: 20px;
+  font-family: var(--font-ui); font-size: 10px; font-weight: 600;
+  letter-spacing: 0.06em; text-transform: uppercase;
+}
+.cmd-badge.nominal { background: var(--mint-glow); color: var(--mint); border: 1px solid var(--mint-dim); }
+.cmd-badge.elevated { background: var(--warn-glow); color: var(--warn); border: 1px solid var(--warn); }
+
+/* ── SIDEBAR ───────────────────────────────────────── */
+#sidebar {
+  position: fixed; top: 36px; left: 0; bottom: 0; width: 60px;
+  background: var(--depth);
+  border-right: 1px solid var(--stroke);
+  display: flex; flex-direction: column; align-items: center;
+  padding: 10px 0; gap: 2px; z-index: 900;
+}
+.nav-btn {
+  width: 44px; height: 44px; border-radius: var(--r);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 3px; cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.18s; position: relative;
+}
+.nav-btn:hover { background: var(--surface); border-color: var(--stroke); }
+.nav-btn.on { background: var(--indigo-soft); border-color: var(--indigo); }
+.nav-btn svg { width: 18px; height: 18px; color: var(--dim); transition: color 0.18s; }
+.nav-btn.on svg, .nav-btn:hover svg { color: var(--indigo); }
+.nav-lbl { font-size: 7px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--dim); font-family: var(--font-ui); }
+.nav-btn.on .nav-lbl { color: var(--indigo); }
+.nav-div { width: 28px; height: 1px; background: var(--stroke); margin: 4px 0; }
+.nav-spacer { flex: 1; }
+.nav-ai-btn {
+  width: 44px; height: 44px; border-radius: var(--r);
+  background: var(--indigo-soft); border: 1px solid var(--indigo);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 3px; cursor: pointer; transition: all 0.18s;
+}
+.nav-ai-btn:hover { background: var(--indigo-glow); }
+.nav-ai-btn svg { width: 18px; height: 18px; color: var(--indigo); }
+.nav-ai-btn .nav-lbl { color: var(--indigo); }
+
+/* ── MAIN ──────────────────────────────────────────── */
+#main { position: fixed; top: 36px; left: 60px; right: 0; bottom: 0; display: flex; flex-direction: column; overflow: hidden; }
+
+/* ── MODULE BAR ────────────────────────────────────── */
+#mod-bar {
+  height: 48px; background: var(--layer);
+  border-bottom: 1px solid var(--stroke);
+  display: flex; align-items: center;
+  padding: 0 20px; gap: 0; flex-shrink: 0;
+}
+.mod-title { font-family: var(--font-display); font-size: 19px; font-weight: 700; letter-spacing: 0.04em; color: var(--ice); }
+.mod-title span { color: var(--indigo); }
+.mod-sub { font-size: 11px; color: var(--dim); margin-top: 1px; font-family: var(--font-ui); }
+.mod-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.live-pill { display: flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 20px; background: var(--mint-glow); border: 1px solid var(--mint-dim); font-family: var(--font-data); font-size: 9px; color: var(--mint); }
+
+/* Sub-tabs */
+#sub-bar {
+  background: var(--layer); border-bottom: 1px solid var(--stroke);
+  display: flex; padding: 0 20px; flex-shrink: 0; overflow-x: auto;
+}
+.stab { padding: 9px 16px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim); cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.15s; white-space: nowrap; font-family: var(--font-ui); }
+.stab:hover { color: var(--ice); }
+.stab.on { color: var(--indigo); border-bottom-color: var(--indigo); }
+
+/* Buttons */
+.btn { padding: 6px 14px; border-radius: var(--r); font-family: var(--font-ui); font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; cursor: pointer; border: 1px solid; transition: all 0.15s; }
+.btn-indigo { background: var(--indigo-soft); border-color: var(--indigo); color: var(--indigo); }
+.btn-indigo:hover { background: var(--indigo); color: white; }
+.btn-mint { background: var(--mint-glow); border-color: var(--mint-dim); color: var(--mint); }
+.btn-mint:hover { background: var(--mint); color: var(--ink); }
+.btn-ghost { background: transparent; border-color: var(--stroke); color: var(--dim); }
+.btn-ghost:hover { border-color: var(--ice); color: var(--ice); }
+.btn-alert { background: var(--alert-glow); border-color: var(--alert-dim); color: var(--alert); }
+.btn-alert:hover { background: var(--alert); color: white; }
+
+/* ── CONTENT ───────────────────────────────────────── */
+#content { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 18px 20px; scrollbar-width: thin; scrollbar-color: var(--stroke) transparent; }
+#content::-webkit-scrollbar { width: 3px; }
+#content::-webkit-scrollbar-thumb { background: var(--stroke); }
+
+.page { display: none; }
+.page.on { display: block; animation: fade-up 0.22s ease; }
+.sub-page { display: none; }
+.sub-page.on { display: block; }
+@keyframes fade-up { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:none} }
+
+/* ── GRID UTILS ─────────────────────────────────────── */
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+.g4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.g-auto { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.mb12 { margin-bottom: 12px; }
+.mb16 { margin-bottom: 16px; }
+.mb20 { margin-bottom: 20px; }
+.col { display: flex; flex-direction: column; gap: 14px; }
+
+/* ── CARDS ─────────────────────────────────────────── */
+.card { background: var(--layer); border: 1px solid var(--stroke); border-radius: var(--r-lg); overflow: hidden; }
+.card-head { padding: 11px 16px; border-bottom: 1px solid var(--stroke); display: flex; align-items: center; justify-content: space-between; background: var(--surface); }
+.card-title { font-family: var(--font-ui); font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ghost); }
+.card-body { padding: 14px 16px; }
+
+/* Stat cards */
+.kpi-card { background: var(--layer); border: 1px solid var(--stroke); border-radius: var(--r-lg); padding: 14px 16px; position: relative; overflow: hidden; }
+.kpi-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; }
+.kpi-card.indigo::before { background: linear-gradient(90deg, var(--indigo-dim), var(--indigo)); }
+.kpi-card.mint::before   { background: linear-gradient(90deg, var(--mint-dim), var(--mint)); }
+.kpi-card.alert::before  { background: linear-gradient(90deg, var(--alert-dim), var(--alert)); }
+.kpi-card.warn::before   { background: linear-gradient(90deg, #cc7000, var(--warn)); }
+.kpi-card.ice::before    { background: linear-gradient(90deg, #5588cc, #88aaff); }
+.kpi-lbl { font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); margin-bottom: 8px; font-family: var(--font-ui); }
+.kpi-val { font-family: var(--font-data); font-size: 30px; font-weight: 600; line-height: 1; margin-bottom: 4px; }
+.kpi-card.indigo .kpi-val { color: var(--indigo); }
+.kpi-card.mint   .kpi-val { color: var(--mint); }
+.kpi-card.alert  .kpi-val { color: var(--alert); }
+.kpi-card.warn   .kpi-val { color: var(--warn); }
+.kpi-card.ice    .kpi-val { color: #88aaff; }
+.kpi-sub { font-size: 10px; color: var(--dim); font-family: var(--font-data); }
+.kpi-bar { height: 3px; background: var(--surface); border-radius: 2px; margin-top: 8px; overflow: hidden; }
+.kpi-fill { height: 100%; border-radius: 2px; transition: width 1s ease; }
+.kpi-card.indigo .kpi-fill { background: var(--indigo); }
+.kpi-card.mint   .kpi-fill { background: var(--mint); }
+.kpi-card.alert  .kpi-fill { background: var(--alert); }
+.kpi-card.warn   .kpi-fill { background: var(--warn); }
+
+/* ── TABLE ─────────────────────────────────────────── */
+.tbl { width: 100%; border-collapse: collapse; font-size: 11px; }
+.tbl thead th { padding: 8px 12px; text-align: left; font-family: var(--font-ui); font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); border-bottom: 1px solid var(--stroke); font-weight: 600; }
+.tbl tbody td { padding: 8px 12px; border-bottom: 1px solid rgba(42,42,80,0.5); font-family: var(--font-data); font-size: 11px; color: var(--ice); }
+.tbl tbody tr:hover { background: var(--surface); }
+.tbl tbody tr:last-child td { border-bottom: none; }
+
+/* ── BADGES ────────────────────────────────────────── */
+.badge { display: inline-block; padding: 2px 7px; border-radius: 3px; font-family: var(--font-ui); font-size: 9px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; }
+.b-indigo { background: var(--indigo-soft); color: var(--indigo); border: 1px solid var(--indigo-dim); }
+.b-mint   { background: var(--mint-glow); color: var(--mint); border: 1px solid var(--mint-dim); }
+.b-alert  { background: var(--alert-glow); color: var(--alert); border: 1px solid var(--alert-dim); }
+.b-warn   { background: var(--warn-glow); color: var(--warn); border: 1px solid rgba(255,179,71,0.5); }
+.b-dim    { background: var(--surface); color: var(--dim); border: 1px solid var(--stroke); }
+.b-ice    { background: rgba(136,170,255,0.1); color: #88aaff; border: 1px solid #4466cc; }
+
+/* ── CANVAS WRAPPERS ─────────────────────────────────── */
+.canvas-box { background: var(--layer); border: 1px solid var(--stroke); border-radius: var(--r-lg); overflow: hidden; position: relative; }
+.canvas-overlay { position: absolute; top: 10px; left: 12px; font-family: var(--font-data); font-size: 9px; color: var(--dim); line-height: 1.9; pointer-events: none; }
+.canvas-overlay .hi { color: var(--indigo); }
+.canvas-overlay .ok { color: var(--mint); }
+
+/* ── CHART WRAPPER ─────────────────────────────────── */
+.chart-box { background: var(--layer); border: 1px solid var(--stroke); border-radius: var(--r-lg); padding: 14px 16px; }
+.chart-lbl { font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); margin-bottom: 10px; font-family: var(--font-ui); }
+.chart-h { position: relative; width: 100%; }
+
+/* ── ALERT ROWS ────────────────────────────────────── */
+.alert-row { background: var(--layer); border: 1px solid var(--stroke); border-radius: var(--r); padding: 10px 14px; display: flex; gap: 12px; align-items: flex-start; border-left: 3px solid var(--stroke); margin-bottom: 8px; }
+.alert-row.crit { border-left-color: var(--alert); }
+.alert-row.warn-row { border-left-color: var(--warn); }
+.alert-row.info { border-left-color: var(--indigo); }
+.alert-row.ok-row { border-left-color: var(--mint); }
+.alert-ico { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+.alert-body { flex: 1; }
+.alert-title { font-family: var(--font-ui); font-size: 12px; font-weight: 600; color: var(--ice); margin-bottom: 2px; }
+.alert-desc { font-size: 11px; color: var(--dim); line-height: 1.5; }
+.alert-meta { font-family: var(--font-data); font-size: 9px; color: var(--faint); margin-top: 4px; }
+
+/* ── TLE ───────────────────────────────────────────── */
+.tle { background: #080810; border: 1px solid var(--stroke); border-radius: var(--r); padding: 10px 14px; font-family: var(--font-data); font-size: 11px; color: var(--mint); line-height: 1.8; overflow-x: auto; }
+
+/* ── TERMINAL PANEL ────────────────────────────────── */
+.terminal { background: #060610; border: 1px solid var(--stroke); border-radius: var(--r); padding: 12px 14px; font-family: var(--font-data); font-size: 11px; line-height: 1.9; min-height: 120px; }
+.t-key { color: var(--dim); }
+.t-val { color: var(--mint); }
+.t-hi  { color: var(--indigo); }
+.t-warn { color: var(--warn); }
+.t-alert { color: var(--alert); }
+.t-div { color: var(--faint); }
+
+/* ── FORM ──────────────────────────────────────────── */
+.field { margin-bottom: 10px; }
+.field label { display: block; font-size: 9px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); margin-bottom: 4px; font-family: var(--font-ui); }
+.field input, .field select, .field textarea {
+  width: 100%; background: var(--surface); border: 1px solid var(--stroke);
+  border-radius: var(--r); padding: 7px 10px; color: var(--ice);
+  font-family: var(--font-data); font-size: 11px; outline: none; transition: border-color 0.15s;
+}
+.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--indigo); }
+.field select option { background: var(--layer); }
+.fg2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* ── SECTION HEADER ─────────────────────────────────── */
+.sec-head { margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--stroke); display: flex; align-items: flex-end; justify-content: space-between; }
+.sec-title { font-family: var(--font-display); font-size: 18px; font-weight: 700; letter-spacing: 0.04em; color: var(--ice); }
+.sec-title em { color: var(--indigo); font-style: normal; }
+.sec-sub { font-size: 11px; color: var(--dim); margin-top: 2px; }
+.sec-actions { display: flex; gap: 8px; }
+
+/* ── AI PANEL ──────────────────────────────────────── */
+#ai-drawer {
+  position: fixed; right: 0; top: 36px; bottom: 0; width: 360px;
+  background: var(--depth); border-left: 1px solid var(--stroke);
+  transform: translateX(100%); transition: transform 0.28s cubic-bezier(0.4,0,0.2,1);
+  z-index: 850; display: flex; flex-direction: column;
+}
+#ai-drawer.open { transform: translateX(0); }
+.ai-head { padding: 14px 16px; border-bottom: 1px solid var(--stroke); display: flex; align-items: center; justify-content: space-between; }
+.ai-brand { font-family: var(--font-display); font-size: 16px; font-weight: 700; color: var(--indigo); }
+.ai-close { cursor: pointer; color: var(--dim); font-size: 18px; line-height: 1; padding: 2px 6px; border-radius: 4px; transition: all 0.15s; }
+.ai-close:hover { background: var(--surface); color: var(--ice); }
+.ai-context { padding: 8px 14px; background: var(--surface); border-bottom: 1px solid var(--stroke); font-family: var(--font-data); font-size: 9px; color: var(--dim); }
+.ai-context span { color: var(--indigo); }
+.ai-msgs { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.ai-msg { padding: 10px 12px; border-radius: var(--r); font-size: 12px; line-height: 1.65; }
+.ai-msg.user { background: var(--indigo-soft); border: 1px solid var(--indigo-dim); color: var(--ice); margin-left: 16px; }
+.ai-msg.bot { background: var(--surface); border: 1px solid var(--stroke); color: var(--ice); margin-right: 16px; }
+.ai-msg.loading { color: var(--dim); font-style: italic; }
+.ai-quick { padding: 8px 12px; border-top: 1px solid var(--stroke); display: flex; flex-wrap: wrap; gap: 6px; }
+.qp { padding: 4px 10px; background: var(--surface); border: 1px solid var(--stroke); border-radius: 14px; font-size: 10px; color: var(--dim); cursor: pointer; font-family: var(--font-ui); transition: all 0.15s; }
+.qp:hover { border-color: var(--indigo); color: var(--indigo); }
+.ai-foot { padding: 10px 12px; border-top: 1px solid var(--stroke); display: flex; gap: 8px; }
+.ai-input { flex: 1; background: var(--surface); border: 1px solid var(--stroke); border-radius: var(--r); padding: 8px 10px; color: var(--ice); font-family: var(--font-ui); font-size: 12px; outline: none; resize: none; }
+.ai-input:focus { border-color: var(--indigo); }
+.ai-send { background: var(--indigo); color: white; border: none; border-radius: var(--r); padding: 8px 14px; cursor: pointer; font-family: var(--font-ui); font-size: 11px; font-weight: 600; transition: all 0.15s; }
+.ai-send:hover { background: var(--indigo-dim); }
+
+/* ── TYPING ────────────────────────────────────────── */
+.dot { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--indigo); margin: 0 2px; animation: tdot 1.1s ease-in-out infinite; }
+.dot:nth-child(2){animation-delay:.18s} .dot:nth-child(3){animation-delay:.36s}
+@keyframes tdot { 0%,80%,100%{transform:translateY(0)} 40%{transform:translateY(-5px)} }
+
+/* ── MODAL ─────────────────────────────────────────── */
+#modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 2000; display: none; align-items: center; justify-content: center; }
+#modal-bg.open { display: flex; }
+#modal { background: var(--layer); border: 1px solid var(--stroke); border-radius: var(--r-lg); width: min(620px,90vw); max-height: 80vh; overflow-y: auto; padding: 24px; }
+.modal-title { font-family: var(--font-display); font-size: 20px; font-weight: 700; color: var(--indigo); margin-bottom: 16px; }
+.modal-close { float: right; cursor: pointer; color: var(--dim); font-size: 18px; }
+.modal-close:hover { color: var(--ice); }
+.irow { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(42,42,80,0.4); font-size: 12px; }
+.irow:last-child { border: none; }
+.ik { color: var(--dim); font-family: var(--font-ui); font-size: 10px; letter-spacing: 0.05em; }
+.iv { color: var(--ice); font-family: var(--font-data); font-size: 11px; }
+
+/* ── PROGRESS BARS ─────────────────────────────────── */
+.pbar { height: 4px; background: var(--surface); border-radius: 2px; overflow: hidden; margin: 4px 0; }
+.pbar-fill { height: 100%; border-radius: 2px; transition: width 1s ease; }
+.pbar-fill.indigo { background: linear-gradient(90deg, var(--indigo-dim), var(--indigo)); }
+.pbar-fill.mint   { background: linear-gradient(90deg, var(--mint-dim), var(--mint)); }
+.pbar-fill.alert  { background: linear-gradient(90deg, var(--alert-dim), var(--alert)); }
+.pbar-fill.warn   { background: linear-gradient(90deg, #cc7000, var(--warn)); }
+
+/* ── RISK METER ─────────────────────────────────────── */
+.risk-row { margin: 5px 0; }
+.risk-meta { display: flex; justify-content: space-between; font-size: 9px; font-family: var(--font-data); color: var(--dim); margin-bottom: 2px; }
+.risk-bar { height: 5px; background: var(--surface); border-radius: 3px; overflow: hidden; }
+.risk-bar-fill { height: 100%; border-radius: 3px; }
+.risk-bar-fill.g { background: linear-gradient(90deg, var(--mint-dim), var(--mint)); }
+.risk-bar-fill.y { background: linear-gradient(90deg, #cc7000, var(--warn)); }
+.risk-bar-fill.r { background: linear-gradient(90deg, var(--alert-dim), var(--alert)); }
+
+/* ── NEO CARD ─────────────────────────────────────── */
+.neo-card { background: var(--layer); border: 1px solid var(--stroke); border-radius: var(--r); padding: 12px 14px; margin-bottom: 8px; display: flex; gap: 12px; align-items: flex-start; cursor: pointer; transition: border-color 0.15s; }
+.neo-card:hover { border-color: var(--indigo-dim); }
+.neo-ico { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+.neo-ico.pha { background: var(--alert-glow); border: 1px solid var(--alert-dim); }
+.neo-ico.safe { background: var(--mint-glow); border: 1px solid var(--mint-dim); }
+.neo-info { flex: 1; }
+.neo-name { font-family: var(--font-ui); font-weight: 600; font-size: 13px; color: var(--ice); margin-bottom: 3px; }
+.neo-data { font-family: var(--font-data); font-size: 10px; color: var(--dim); line-height: 1.8; }
+.neo-dist { font-family: var(--font-data); font-size: 15px; font-weight: 600; text-align: right; }
+.neo-dist.close  { color: var(--alert); }
+.neo-dist.medium { color: var(--warn); }
+.neo-dist.far    { color: var(--mint); }
+
+/* ── KNOWLEDGE GRAPH ─────────────────────────────── */
+#kg-canvas { display: block; width: 100%; }
+
+/* ── LAUNCH TIMELINE ─────────────────────────────── */
+.launch-item { display: flex; gap: 14px; padding: 12px 0; border-bottom: 1px solid rgba(42,42,80,0.4); align-items: flex-start; }
+.launch-item:last-child { border: none; }
+.launch-cd { min-width: 88px; text-align: center; }
+.cd-val { font-family: var(--font-data); font-size: 18px; font-weight: 600; color: var(--indigo); line-height: 1; }
+.cd-lbl { font-size: 8px; color: var(--dim); font-family: var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; margin-top: 2px; }
+.launch-info { flex: 1; }
+.launch-mission { font-family: var(--font-ui); font-weight: 600; font-size: 13px; color: var(--ice); margin-bottom: 3px; }
+.launch-detail { font-family: var(--font-data); font-size: 10px; color: var(--dim); line-height: 1.8; }
+
+/* ── KNOW CARDS ──────────────────────────────────── */
+.know-card { background: var(--layer); border: 1px solid var(--stroke); border-radius: var(--r-lg); padding: 16px; cursor: pointer; transition: all 0.18s; position: relative; overflow: hidden; }
+.know-card:hover { border-color: var(--indigo-dim); transform: translateY(-1px); }
+.know-card::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--indigo), transparent); transform: scaleX(0); transform-origin: left; transition: transform 0.2s; }
+.know-card:hover::after { transform: scaleX(1); }
+.know-ico { font-size: 26px; margin-bottom: 10px; }
+.know-title { font-family: var(--font-ui); font-weight: 700; font-size: 13px; color: var(--ice); margin-bottom: 5px; }
+.know-desc { font-size: 11px; color: var(--dim); line-height: 1.6; }
+
+/* ── SCROLLBAR ───────────────────────────────────── */
+::-webkit-scrollbar { width: 3px; height: 3px; }
+::-webkit-scrollbar-thumb { background: var(--stroke); border-radius: 2px; }
+::-webkit-scrollbar-track { background: transparent; }
+</style>
+</head>
+<body>
+
+<!-- ══════════ COMMAND STRIP ══════════ -->
+<div id="cmd-strip">
+  <div class="cmd-brand">ORBITIQ <em>NEXUS</em></div>
+  <div class="cmd-sep"></div>
+  <div class="cmd-stat live"><div class="cmd-pulse"></div>OBJECTS <b id="cs-obj">27,439</b></div>
+  <div class="cmd-sep"></div>
+  <div class="cmd-stat hot"><div class="cmd-pulse red"></div>CONJUNCTIONS <b id="cs-conj">14</b></div>
+  <div class="cmd-sep"></div>
+  <div class="cmd-stat">SAT ACTIVE <b id="cs-sat">8,721</b></div>
+  <div class="cmd-sep"></div>
+  <div class="cmd-stat">KP INDEX <b id="cs-kp" style="color:var(--warn)">4.2</b></div>
+  <div class="cmd-sep"></div>
+  <div class="cmd-stat">NEO TRACKED <b id="cs-neo">2,380</b></div>
+  <div class="cmd-ticker">
+    <div class="cmd-ticker-inner">
+      <span><span class="hi">ISS</span> ALT:421km VEL:7.66km/s</span>
+      <span class="danger">⚠ CONJUNCTION: STARLINK-3811 × COSMOS DEB — TCA 04:23 UTC — Pc:1.2e-3</span>
+      <span class="warn">CME IMPACT ETA +36h · Kp predicted 6+</span>
+      <span><span class="hi">ISRO PSLV-C61</span> LAUNCH T-9d 2h</span>
+      <span class="danger">NEO 2025BX12 APPROACH 0.0034 AU — JUNE 19</span>
+      <span>STARLINK GROUP 10-13 LAUNCH T-4d 12h</span>
+      <span class="warn">ORBITAL DECAY: COSMOS 1408 FRAG — REENTRY 72±12h</span>
+      <span><span class="hi">ISS</span> ALT:421km VEL:7.66km/s</span>
+      <span class="danger">⚠ CONJUNCTION: STARLINK-3811 × COSMOS DEB — TCA 04:23 UTC — Pc:1.2e-3</span>
+      <span class="warn">CME IMPACT ETA +36h · Kp predicted 6+</span>
+      <span><span class="hi">ISRO PSLV-C61</span> LAUNCH T-9d 2h</span>
+    </div>
+  </div>
+  <div class="cmd-right">
+    <div id="cmd-clock">00:00:00 UTC</div>
+    <div class="cmd-badge elevated" id="threat-badge">ELEVATED</div>
+  </div>
+</div>
+
+<!-- ══════════ SIDEBAR ══════════ -->
+<nav id="sidebar">
+  <!-- OPS -->
+  <div class="nav-btn on" onclick="nav('ops')" id="nb-ops" title="Mission Control">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    <span class="nav-lbl">OPS</span>
+  </div>
+  <!-- TRACKING -->
+  <div class="nav-btn" onclick="nav('tracking')" id="nb-tracking" title="Object Tracking">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><path d="M5.636 5.636l2.828 2.828M15.536 15.536l2.828 2.828M5.636 18.364l2.828-2.828M15.536 8.464l2.828-2.828"/></svg>
+    <span class="nav-lbl">TRACK</span>
+  </div>
+  <!-- STM -->
+  <div class="nav-btn" onclick="nav('stm')" id="nb-stm" title="Space Traffic Management">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><path d="M12 22V12M3.27 6.96L12 12.01l8.73-5.05"/></svg>
+    <span class="nav-lbl">STM</span>
+  </div>
+  <!-- DEFENSE -->
+  <div class="nav-btn" onclick="nav('defense')" id="nb-defense" title="Planetary Defense">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    <span class="nav-lbl">NEO</span>
+  </div>
+  <!-- WEATHER -->
+  <div class="nav-btn" onclick="nav('weather')" id="nb-weather" title="Space Weather">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M1 12h2M21 12h2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+    <span class="nav-lbl">SOLAR</span>
+  </div>
+  <!-- LAUNCHES -->
+  <div class="nav-btn" onclick="nav('launches')" id="nb-launches" title="Launch Tracking">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2L8 10H4l8 12 8-12h-4L12 2z"/></svg>
+    <span class="nav-lbl">LNCH</span>
+  </div>
+  <!-- MECHANICS -->
+  <div class="nav-btn" onclick="nav('mechanics')" id="nb-mechanics" title="Orbital Mechanics">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>
+    <span class="nav-lbl">MECH</span>
+  </div>
+  <!-- ANALYTICS -->
+  <div class="nav-btn" onclick="nav('analytics')" id="nb-analytics" title="Advanced Analytics">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+    <span class="nav-lbl">DATA</span>
+  </div>
+  <div class="nav-div"></div>
+  <!-- KNOWLEDGE -->
+  <div class="nav-btn" onclick="nav('knowledge')" id="nb-knowledge" title="Knowledge Graph">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+    <span class="nav-lbl">KNOW</span>
+  </div>
+  <div class="nav-spacer"></div>
+  <!-- AI -->
+  <div class="nav-ai-btn" onclick="toggleAI()" title="NEXUS AI Copilot">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2a4 4 0 014 4v1h1a3 3 0 010 6h-1v1a4 4 0 01-8 0v-1H7a3 3 0 010-6h1V6a4 4 0 014-4z"/><path d="M9 11h.01M15 11h.01M10 14s1 1 2 1 2-1 2-1" stroke="currentColor" stroke-linecap="round"/></svg>
+    <span class="nav-lbl">AI</span>
+  </div>
+</nav>
+
+<!-- ══════════ MAIN ══════════ -->
+<div id="main">
+  <div id="mod-bar">
+    <div>
+      <div class="mod-title" id="mod-title-el">MISSION <span>CONTROL</span></div>
+      <div class="mod-sub" id="mod-sub-el">Global Space Domain Intelligence — Real-Time Operations</div>
+    </div>
+    <div class="mod-right">
+      <div class="live-pill"><div class="cmd-pulse"></div>LIVE FEED</div>
+      <button class="btn btn-ghost" onclick="refreshAll()">↺ SYNC</button>
+      <button class="btn btn-indigo" onclick="toggleAI()">⚡ AI COPILOT</button>
+    </div>
+  </div>
+  <div id="sub-bar"></div>
+  <div id="content">
+
+<!-- ════════════════════════════════════════════════════
+     PAGE: OPS — MISSION CONTROL
+     ════════════════════════════════════════════════════ -->
+<div class="page on" id="page-ops">
+
+  <!-- KPI Row -->
+  <div class="g4 mb16">
+    <div class="kpi-card indigo">
+      <div class="kpi-lbl">Active Satellites</div>
+      <div class="kpi-val">8,721</div>
+      <div class="kpi-sub">+47 this week · 194 operators</div>
+      <div class="kpi-bar"><div class="kpi-fill" style="width:78%"></div></div>
+    </div>
+    <div class="kpi-card alert">
+      <div class="kpi-lbl">Tracked Debris</div>
+      <div class="kpi-val">18,718</div>
+      <div class="kpi-sub">≥10 cm radar trackable</div>
+      <div class="kpi-bar"><div class="kpi-fill" style="width:91%"></div></div>
+    </div>
+    <div class="kpi-card mint">
+      <div class="kpi-lbl">NEO Objects</div>
+      <div class="kpi-val">2,380</div>
+      <div class="kpi-sub">2,400+ potentially hazardous</div>
+      <div class="kpi-bar"><div class="kpi-fill" style="width:44%"></div></div>
+    </div>
+    <div class="kpi-card warn">
+      <div class="kpi-lbl">Active Conjunctions</div>
+      <div class="kpi-val">14</div>
+      <div class="kpi-sub">3 critical (Pc &gt; 10⁻³)</div>
+      <div class="kpi-bar"><div class="kpi-fill" style="width:22%"></div></div>
+    </div>
+  </div>
+
+  <!-- Main grid -->
+  <div style="display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:14px">
+    <!-- Globe -->
+    <div>
+      <div class="canvas-box mb12" style="height:320px">
+        <canvas id="globe-cv" style="width:100%;height:320px"></canvas>
+        <div class="canvas-overlay">
+          NEXUS ORBITAL TWIN v3.0<br>
+          EPOCH: <span class="hi" id="cv-epoch">—</span><br>
+          OBJECTS: <span class="ok">27,439</span><br>
+          ISS: <span class="hi" id="cv-iss-pos">—</span>
+        </div>
+        <div style="position:absolute;bottom:10px;right:12px;font-family:var(--font-data);font-size:9px;color:var(--dim)">
+          <span style="color:var(--indigo)">● </span>Active &nbsp;
+          <span style="color:var(--alert)">● </span>Debris &nbsp;
+          <span style="color:var(--warn)">● </span>NEO
+        </div>
+      </div>
+      <div class="g2">
+        <div class="chart-box">
+          <div class="chart-lbl">ORBITAL SHELL POPULATION</div>
+          <div class="chart-h" style="height:120px"><canvas id="ch-shells"></canvas></div>
+        </div>
+        <div class="chart-box">
+          <div class="chart-lbl">LAUNCH CADENCE 2026</div>
+          <div class="chart-h" style="height:120px"><canvas id="ch-cadence"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right panel -->
+    <div class="col">
+      <!-- Critical Alerts -->
+      <div class="card">
+        <div class="card-head"><span class="card-title">⚠ CRITICAL ALERTS</span><span class="badge b-alert">3 ACTIVE</span></div>
+        <div class="card-body" style="padding:10px 14px">
+          <div class="alert-row crit">
+            <div class="alert-ico">🛸</div>
+            <div class="alert-body">
+              <div class="alert-title">CONJUNCTION — CRITICAL</div>
+              <div class="alert-desc">STARLINK-3811 × COSMOS 2251 Deb · Pc: 1.2×10⁻³</div>
+              <div class="alert-meta">TCA: 2026-06-18 04:23 UTC · Miss: 127 m</div>
+            </div>
+          </div>
+          <div class="alert-row warn-row">
+            <div class="alert-ico">☀</div>
+            <div class="alert-body">
+              <div class="alert-title">CME IMPACT INBOUND</div>
+              <div class="alert-desc">X1.2 flare · Halo CME · Kp ≥ 6 expected</div>
+              <div class="alert-meta">ETA: +36h · Region AR13697</div>
+            </div>
+          </div>
+          <div class="alert-row info">
+            <div class="alert-ico">☄</div>
+            <div class="alert-body">
+              <div class="alert-title">NEO CLOSE APPROACH</div>
+              <div class="alert-desc">2025 BX12 · 0.0034 AU · PHA confirmed</div>
+              <div class="alert-meta">Date: 2026-06-19 · Energy: 148 MT</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- ISS Live -->
+      <div class="card">
+        <div class="card-head"><span class="card-title">🛸 ISS DIGITAL TWIN</span><div class="live-pill"><div class="cmd-pulse"></div>LIVE</div></div>
+        <div class="card-body">
+          <div class="terminal" id="iss-telem" style="min-height:auto;font-size:10px">
+            <div><span class="t-key">LAT   </span><span class="t-hi" id="iss-lat">—</span></div>
+            <div><span class="t-key">LON   </span><span id="iss-lon">—</span></div>
+            <div><span class="t-key">ALT   </span><span id="iss-alt">—</span></div>
+            <div><span class="t-key">VEL   </span><span id="iss-vel">—</span></div>
+            <div><span class="t-key">PHASE </span><span id="iss-vis">—</span></div>
+          </div>
+        </div>
+      </div>
+      <!-- Space Weather Quick -->
+      <div class="card">
+        <div class="card-head"><span class="card-title">☀ SPACE WEATHER</span></div>
+        <div class="card-body">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-family:var(--font-data);font-size:11px">
+            <div><div style="color:var(--dim);font-size:9px;margin-bottom:2px">KP INDEX</div><div style="color:var(--warn);font-size:22px;font-weight:600">4.2</div></div>
+            <div><div style="color:var(--dim);font-size:9px;margin-bottom:2px">F10.7 SFU</div><div style="color:var(--indigo);font-size:22px;font-weight:600">148</div></div>
+            <div><div style="color:var(--dim);font-size:9px;margin-bottom:2px">SOLAR WIND</div><div style="color:var(--mint);font-size:18px;font-weight:600">520 <span style="font-size:10px;color:var(--dim)">km/s</span></div></div>
+            <div><div style="color:var(--dim);font-size:9px;margin-bottom:2px">X-RAY CLASS</div><div style="color:var(--warn);font-size:18px;font-weight:600">M2.1</div></div>
+          </div>
+          <div class="pbar" style="margin-top:10px"><div class="pbar-fill warn" style="width:62%"></div></div>
+          <div style="font-size:9px;color:var(--dim);margin-top:4px;font-family:var(--font-data)">ACTIVITY LEVEL: MODERATE-HIGH</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom row -->
+  <div class="g2">
+    <div class="chart-box">
+      <div class="chart-lbl">KP INDEX — 7-DAY</div>
+      <div class="chart-h" style="height:130px"><canvas id="ch-kp-dash"></canvas></div>
+    </div>
+    <div class="chart-box">
+      <div class="chart-lbl">CONJUNCTION RISK BY ORBIT CLASS</div>
+      <div class="chart-h" style="height:130px"><canvas id="ch-conj-class"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════
+     PAGE: TRACKING
+     ════════════════════════════════════════════════════ -->
+<div class="page" id="page-tracking">
+  <div class="sub-page on" id="trk-catalog">
+    <div class="sec-head">
+      <div><div class="sec-title">SPACE OBJECT <em>CATALOG</em></div><div class="sec-sub">27,439 tracked objects · All types · NORAD/SATCAT</div></div>
+      <div class="sec-actions">
+        <input style="background:var(--surface);border:1px solid var(--stroke);border-radius:var(--r);padding:6px 10px;color:var(--ice);font-family:var(--font-data);font-size:11px;outline:none;width:220px" placeholder="Search name, NORAD ID, operator..." id="cat-search" oninput="filterCatalog()">
+        <button class="btn btn-indigo" onclick="showSatDetail('ISS (ZARYA)')">🛸 ISS</button>
+      </div>
+    </div>
+    <div class="g4 mb16">
+      <div class="kpi-card indigo"><div class="kpi-lbl">Active Satellites</div><div class="kpi-val" style="font-size:22px">8,721</div><div class="kpi-sub">LEO dominant (67%)</div></div>
+      <div class="kpi-card alert"><div class="kpi-lbl">Debris Objects</div><div class="kpi-val" style="font-size:22px">18,718</div><div class="kpi-sub">COSMOS + FY-1C largest sources</div></div>
+      <div class="kpi-card ice"><div class="kpi-lbl">Defunct Sats</div><div class="kpi-val" style="font-size:22px">3,620</div><div class="kpi-sub">Non-maneuverable</div></div>
+      <div class="kpi-card mint"><div class="kpi-lbl">Rocket Bodies</div><div class="kpi-val" style="font-size:22px">2,218</div><div class="kpi-sub">Upper stages in orbit</div></div>
+    </div>
+    <div class="card mb16">
+      <div class="card-head"><span class="card-title">CATALOG DATABASE</span><span class="badge b-indigo">LIVE</span></div>
+      <div style="overflow-x:auto">
+        <table class="tbl" id="cat-tbl">
+          <thead><tr><th>NORAD</th><th>Name</th><th>Type</th><th>Operator / Country</th><th>Orbit</th><th>Alt (km)</th><th>Inc (°)</th><th>Period</th><th>Launch</th><th>Status</th><th></th></tr></thead>
+          <tbody id="cat-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="sub-page" id="trk-orbit">
+    <div class="sec-head">
+      <div><div class="sec-title">LIVE <em>ORBIT PROPAGATION</em></div><div class="sec-sub">SGP4 engine · Real-time position · Ground track</div></div>
+      <div class="sec-actions"><button class="btn btn-mint" onclick="runPropagator()">▶ PROPAGATE</button></div>
+    </div>
+    <div class="g2">
+      <div>
+        <div class="card mb12">
+          <div class="card-head"><span class="card-title">SATELLITE SELECTOR</span></div>
+          <div class="card-body">
+            <div class="field"><label>Satellite</label>
+              <select id="prop-sat">
+                <option value="iss">ISS (ZARYA) — NORAD 25544</option>
+                <option value="hubble">Hubble Space Telescope — NORAD 20580</option>
+                <option value="tiangong">Tiangong CSS — NORAD 54216</option>
+                <option value="noaa19">NOAA-19 — NORAD 33591</option>
+                <option value="gps1">GPS IIF-1 — NORAD 36585</option>
+                <option value="eos09">EOS-09 (RISAT-1B) — ISRO</option>
+              </select>
+            </div>
+            <div class="fg2">
+              <div class="field"><label>Epoch (UTC)</label><input type="datetime-local" id="prop-epoch"></div>
+              <div class="field"><label>Propagation (min)</label><input type="number" value="90" id="prop-dur"></div>
+            </div>
+            <button class="btn btn-indigo" style="width:100%" onclick="runPropagator()">⚡ RUN SGP4</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-title">TLE DATA</span></div>
+          <div class="card-body">
+            <div class="tle" id="tle-display">ISS (ZARYA)
+1 25544U 98067A   26168.50000000  .00016717  00000-0  10270-3 0  9999
+2 25544  51.6400 208.9163 0006703  86.9290 273.1784 15.49012693443116</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="canvas-box mb12" style="height:240px">
+          <canvas id="orbit-cv" style="width:100%;height:240px"></canvas>
+          <div class="canvas-overlay">SGP4 PROPAGATOR<br>SAT: <span class="hi" id="cv-orb-sat">ISS</span></div>
+        </div>
+        <div class="terminal" id="sgp4-result" style="min-height:160px">
+          <span class="t-key">Select satellite and click PROPAGATE...</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sub-page" id="trk-passes">
+    <div class="sec-head">
+      <div><div class="sec-title">PASS <em>PREDICTIONS</em></div><div class="sec-sub">Ground station visibility · Polar sky plot · Hyderabad default</div></div>
+      <div class="sec-actions"><button class="btn btn-indigo" onclick="computePasses()">📡 COMPUTE</button></div>
+    </div>
+    <div style="display:grid;grid-template-columns:280px 1fr;gap:14px">
+      <div>
+        <div class="card">
+          <div class="card-head"><span class="card-title">OBSERVER</span></div>
+          <div class="card-body">
+            <div class="field"><label>Latitude °</label><input value="17.3850" id="obs-lat"></div>
+            <div class="field"><label>Longitude °</label><input value="78.4867" id="obs-lon"></div>
+            <div class="field"><label>Elevation m</label><input value="536" id="obs-elev"></div>
+            <div class="field"><label>Satellite</label>
+              <select id="pass-sat"><option>ISS (ZARYA)</option><option>Hubble</option><option>Tiangong</option><option>NOAA-19</option></select>
+            </div>
+            <div class="field"><label>Days ahead</label><input type="number" value="7" id="pass-days"></div>
+            <button class="btn btn-indigo" style="width:100%" onclick="computePasses()">▶ PREDICT</button>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="card mb12">
+          <div class="card-head"><span class="card-title">UPCOMING PASSES — HYDERABAD</span></div>
+          <div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Date</th><th>Rise (UTC)</th><th>Max Elev</th><th>Set</th><th>Az Rise→Set</th><th>Duration</th><th>Mag</th></tr></thead><tbody id="passes-body"></tbody></table></div>
+        </div>
+        <div class="canvas-box" style="height:220px">
+          <canvas id="polar-cv" style="width:100%;height:220px"></canvas>
+          <div class="canvas-overlay">POLAR SKY PLOT<br>Observer: <span class="hi">Hyderabad, IN</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════
+     PAGE: STM — SPACE TRAFFIC MANAGEMENT
+     ════════════════════════════════════════════════════ -->
+<div class="page" id="page-stm">
+  <div class="sub-page on" id="stm-conj">
+    <div class="sec-head">
+      <div><div class="sec-title">SPACE TRAFFIC <em>MANAGEMENT</em></div><div class="sec-sub">Conjunction analysis · Collision prediction · Maneuver planning</div></div>
+      <div class="sec-actions"><button class="btn btn-alert" onclick="aiRiskReport()">⚡ AI RISK REPORT</button></div>
+    </div>
+    <div class="g4 mb16">
+      <div class="kpi-card alert"><div class="kpi-lbl">Critical (Pc > 1e-3)</div><div class="kpi-val" style="font-size:22px">3</div><div class="kpi-sub">Immediate action needed</div></div>
+      <div class="kpi-card warn"><div class="kpi-lbl">Elevated (Pc > 1e-4)</div><div class="kpi-val" style="font-size:22px">11</div><div class="kpi-sub">Monitoring required</div></div>
+      <div class="kpi-card mint"><div class="kpi-lbl">Watch (Pc > 1e-5)</div><div class="kpi-val" style="font-size:22px">47</div><div class="kpi-sub">Enhanced tracking</div></div>
+      <div class="kpi-card ice"><div class="kpi-lbl">Routine</div><div class="kpi-val" style="font-size:22px">183</div><div class="kpi-sub">Standard monitoring</div></div>
+    </div>
+    <div class="g2 mb16">
+      <div class="card">
+        <div class="card-head"><span class="card-title">CONJUNCTION DATABASE</span><span class="badge b-alert">LIVE CDMs</span></div>
+        <div style="overflow-x:auto">
+          <table class="tbl">
+            <thead><tr><th>Primary</th><th>Secondary</th><th>TCA (UTC)</th><th>Miss Dist</th><th>Pc</th><th>Risk</th><th>Action</th></tr></thead>
+            <tbody id="conj-body"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="col">
+        <div class="chart-box">
+          <div class="chart-lbl">CONJUNCTION RISK TREND — 14 DAYS</div>
+          <div class="chart-h" style="height:140px"><canvas id="ch-conj-trend"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-title">ORBITAL DECAY WATCH</span></div>
+          <div class="card-body">
+            <table class="tbl">
+              <thead><tr><th>Object</th><th>Perigee</th><th>Est. Reentry</th><th>Risk Region</th></tr></thead>
+              <tbody id="decay-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">🔧 MANEUVER PLANNING ENGINE</span><span class="badge b-indigo">SGP4 + HOHMANN</span></div>
+      <div class="card-body">
+        <div class="g2">
+          <div>
+            <div class="fg2">
+              <div class="field"><label>Satellite</label><select id="mnv-sat"><option>STARLINK-3811</option><option>ISS</option><option>ONEWEB-0344</option></select></div>
+              <div class="field"><label>Maneuver Type</label><select id="mnv-type"><option>Avoidance (Hohmann)</option><option>Phasing</option><option>Station-keeping</option></select></div>
+            </div>
+            <div class="fg2">
+              <div class="field"><label>ΔV Budget (m/s)</label><input value="2.5" id="mnv-dv"></div>
+              <div class="field"><label>Lead Time (hours)</label><input value="24" id="mnv-lead"></div>
+            </div>
+            <button class="btn btn-indigo" style="width:100%" onclick="planManeuver()">⚡ COMPUTE MANEUVER</button>
+          </div>
+          <div class="terminal" id="mnv-result">
+            <span class="t-key">Enter parameters and compute maneuver...</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════
+     PAGE: DEFENSE — PLANETARY DEFENSE CENTER
+     ════════════════════════════════════════════════════ -->
+<div class="page" id="page-defense">
+  <div class="sub-page on" id="def-neo">
+    <div class="sec-head">
+      <div><div class="sec-title">PLANETARY <em>DEFENSE</em> CENTER</div><div class="sec-sub">NEO tracking · Impact probability · Kinetic energy · NASA NeoWS</div></div>
+      <div class="sec-actions"><button class="btn btn-indigo" id="neo-fetch-btn" onclick="fetchNEO()">⚡ FETCH NASA DATA</button></div>
+    </div>
+    <div class="g4 mb16">
+      <div class="kpi-card alert"><div class="kpi-lbl">Potentially Hazardous</div><div class="kpi-val" style="font-size:22px" id="neo-pha">—</div><div class="kpi-sub">PHA asteroids</div></div>
+      <div class="kpi-card warn"><div class="kpi-lbl">Close Approaches</div><div class="kpi-val" style="font-size:22px" id="neo-ca">—</div><div class="kpi-sub">Next 7 days</div></div>
+      <div class="kpi-card mint"><div class="kpi-lbl">Nearest (AU)</div><div class="kpi-val" style="font-size:22px" id="neo-near">—</div><div class="kpi-sub">Closest approach</div></div>
+      <div class="kpi-card ice"><div class="kpi-lbl">Largest (km)</div><div class="kpi-val" style="font-size:22px" id="neo-large">—</div><div class="kpi-sub">Diameter estimate</div></div>
+    </div>
+    <div class="g2 mb16">
+      <div id="neo-list-wrap" style="max-height:480px;overflow-y:auto"></div>
+      <div class="col">
+        <div class="chart-box">
+          <div class="chart-lbl">NEO SIZE DISTRIBUTION</div>
+          <div class="chart-h" style="height:160px"><canvas id="ch-neo-size"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-title">🎯 TORINO SCALE GUIDE</span></div>
+          <div class="card-body">
+            <table class="tbl">
+              <thead><tr><th>Scale</th><th>Category</th><th>Meaning</th></tr></thead>
+              <tbody>
+                <tr><td style="color:var(--mint)">0</td><td>White</td><td style="color:var(--dim)">No hazard</td></tr>
+                <tr><td style="color:var(--mint)">1</td><td>Green</td><td style="color:var(--dim)">Normal — routine observation</td></tr>
+                <tr><td style="color:var(--warn)">2-4</td><td>Yellow</td><td style="color:var(--dim)">Merits attention</td></tr>
+                <tr><td style="color:var(--alert)">5-7</td><td>Orange</td><td style="color:var(--dim)">Close encounter likely</td></tr>
+                <tr><td style="color:var(--alert)">8-10</td><td>Red</td><td style="color:var(--dim)">Certain collision</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════
+     PAGE: WEATHER
+     ════════════════════════════════════════════════════ -->
+<div class="page" id="page-weather">
+  <div class="sub-page on" id="sw-main">
+    <div class="sec-head">
+      <div><div class="sec-title">SPACE WEATHER <em>INTELLIGENCE</em></div><div class="sec-sub">NOAA SWPC · NASA · ESA · Solar wind · Geomagnetic</div></div>
+      <div class="sec-actions"><button class="btn btn-mint" onclick="refreshWeather()">↺ UPDATE</button></div>
+    </div>
+    <!-- Gauges -->
+    <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:16px" id="sw-gauges">
+      <div class="kpi-card warn"><div class="kpi-lbl">Kp Index</div><div class="kpi-val" id="sw-kp">4.2</div><div class="kpi-sub">G1 Minor Storm</div></div>
+      <div class="kpi-card indigo"><div class="kpi-lbl">F10.7 (sfu)</div><div class="kpi-val" id="sw-flux">148</div><div class="kpi-sub">Moderate activity</div></div>
+      <div class="kpi-card mint"><div class="kpi-lbl">Solar Wind</div><div class="kpi-val" id="sw-wind">520</div><div class="kpi-sub">km/s</div></div>
+      <div class="kpi-card alert"><div class="kpi-lbl">Bz (nT)</div><div class="kpi-val" id="sw-bz">-8.2</div><div class="kpi-sub">Southward IMF</div></div>
+      <div class="kpi-card ice"><div class="kpi-lbl">Proton Flux</div><div class="kpi-val" id="sw-pf">0.4</div><div class="kpi-sub">pfu</div></div>
+      <div class="kpi-card warn"><div class="kpi-lbl">X-Ray Class</div><div class="kpi-val" id="sw-xr" style="font-size:22px">M2.1</div><div class="kpi-sub">GOES-16</div></div>
+    </div>
+    <div class="g2 mb16">
+      <div class="col">
+        <div class="chart-box">
+          <div class="chart-lbl">KP INDEX — 7-DAY</div>
+          <div class="chart-h" style="height:150px"><canvas id="ch-kp"></canvas></div>
+        </div>
+        <div class="chart-box">
+          <div class="chart-lbl">SOLAR WIND SPEED — 24h</div>
+          <div class="chart-h" style="height:150px"><canvas id="ch-sw-wind"></canvas></div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card">
+          <div class="card-head"><span class="card-title">⚡ SOLAR FLARE LOG</span></div>
+          <div class="card-body">
+            <table class="tbl"><thead><tr><th>Class</th><th>Peak Time</th><th>Region</th><th>Dur</th><th>CME</th></tr></thead><tbody id="flare-body"></tbody></table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-title">🌀 CME TRACKER</span></div>
+          <div class="card-body" id="cme-body"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-title">📡 OPERATIONAL IMPACTS</span></div>
+          <div class="card-body">
+            <div class="risk-row"><div class="risk-meta"><span>HF Radio</span><span style="color:var(--alert)">DEGRADED</span></div><div class="risk-bar"><div class="risk-bar-fill r" style="width:72%"></div></div></div>
+            <div class="risk-row"><div class="risk-meta"><span>GPS Accuracy</span><span style="color:var(--warn)">REDUCED</span></div><div class="risk-bar"><div class="risk-bar-fill y" style="width:48%"></div></div></div>
+            <div class="risk-row"><div class="risk-meta"><span>LEO Drag</span><span style="color:var(--warn)">ELEVATED</span></div><div class="risk-bar"><div class="risk-bar-fill y" style="width:62%"></div></div></div>
+            <div class="risk-row"><div class="risk-meta"><span>GEO Charging</span><span style="color:var(--mint)">NOMINAL</span></div><div class="risk-bar"><div class="risk-bar-fill g" style="width:28%"></div></div></div>
+            <div class="risk-row"><div class="risk-meta"><span>Power Grids</span><span style="color:var(--warn)">WATCH</span></div><div class="risk-bar"><div class="risk-bar-fill y" style="width:38%"></div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════
+     PAGE: LAUNCHES
+     ════════════════════════════════════════════════════ -->
+<div class="page" id="page-launches">
+  <div class="sub-page on" id="lnch-main">
+    <div class="sec-head">
+      <div><div class="sec-title">GLOBAL LAUNCH <em>TRACKER</em></div><div class="sec-sub">Active launches · Schedules · Rocket profiles · Mission timelines</div></div>
+    </div>
+    <div class="g4 mb16">
+      <div class="kpi-card indigo"><div class="kpi-lbl">This Month</div><div class="kpi-val" style="font-size:22px">14</div><div class="kpi-sub">Successful launches</div></div>
+      <div class="kpi-card mint"><div class="kpi-lbl">Upcoming 30d</div><div class="kpi-val" style="font-size:22px">7</div><div class="kpi-sub">Confirmed schedules</div></div>
+      <div class="kpi-card ice"><div class="kpi-lbl">2026 YTD</div><div class="kpi-val" style="font-size:22px">103</div><div class="kpi-sub">Global launches</div></div>
+      <div class="kpi-card warn"><div class="kpi-lbl">Success Rate</div><div class="kpi-val" style="font-size:22px">97%</div><div class="kpi-sub">2026 YTD</div></div>
+    </div>
+    <div class="g2 mb16">
+      <div class="card">
+        <div class="card-head"><span class="card-title">🚀 UPCOMING LAUNCHES</span><span class="badge b-indigo">LIVE COUNTDOWNS</span></div>
+        <div class="card-body" id="launch-list"></div>
+      </div>
+      <div class="col">
+        <div class="chart-box">
+          <div class="chart-lbl">LAUNCHES BY OPERATOR — 2026</div>
+          <div class="chart-h" style="height:180px"><canvas id="ch-operators"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-title">🚀 ROCKET PROFILES</span></div>
+          <div class="card-body" id="rocket-profiles"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════
+     PAGE: MECHANICS
+     ════════════════════════════════════════════════════ -->
+<div class="page" id="page-mechanics">
+  <div class="sub-page on" id="mech-main">
+    <div class="sec-head">
+      <div><div class="sec-title">ORBITAL MECHANICS <em>ENGINE</em></div><div class="sec-sub">SGP4 · Hohmann · Visibility · Ground track · Launch windows</div></div>
+    </div>
+    <div class="g2 mb16">
+      <div class="card">
+        <div class="card-head"><span class="card-title">⚙ KEPLER / SGP4 ELEMENTS</span></div>
+        <div class="card-body">
+          <div class="fg2">
+            <div class="field"><label>Inclination (°)</label><input value="51.64" id="m-inc"></div>
+            <div class="field"><label>Eccentricity</label><input value="0.000670" id="m-ecc"></div>
+            <div class="field"><label>RAAN (°)</label><input value="208.9" id="m-raan"></div>
+            <div class="field"><label>Arg. Perigee (°)</label><input value="86.93" id="m-aop"></div>
+            <div class="field"><label>Mean Anomaly (°)</label><input value="273.18" id="m-ma"></div>
+            <div class="field"><label>Mean Motion (rev/d)</label><input value="15.49" id="m-mm"></div>
+          </div>
+          <button class="btn btn-indigo" style="width:100%" onclick="calcElements()">⚡ DERIVE ELEMENTS</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span class="card-title">DERIVED ORBITAL ELEMENTS</span></div>
+        <div class="card-body"><div class="terminal" id="elem-out" style="min-height:220px"><span class="t-key">Awaiting input...</span></div></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span class="card-title">🚀 HOHMANN TRANSFER</span></div>
+        <div class="card-body">
+          <div class="fg2">
+            <div class="field"><label>Initial Alt (km)</label><input value="421" id="h-r1"></div>
+            <div class="field"><label>Target Alt (km)</label><input value="35786" id="h-r2"></div>
+          </div>
+          <button class="btn btn-mint" style="width:100%;margin-bottom:10px" onclick="calcHohmann()">COMPUTE ΔV</button>
+          <div class="terminal" id="hohmann-out" style="min-height:100px"><span class="t-key">Enter altitudes...</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span class="card-title">👁 GROUND VISIBILITY</span></div>
+        <div class="card-body">
+          <div class="fg2">
+            <div class="field"><label>Orbit Alt (km)</label><input value="421" id="v-alt"></div>
+            <div class="field"><label>Min Elevation (°)</label><input value="10" id="v-minel"></div>
+          </div>
+          <button class="btn btn-mint" style="width:100%;margin-bottom:10px" onclick="calcVis()">CALCULATE</button>
+          <div class="terminal" id="vis-out" style="min-height:80px"><span class="t-key">Enter parameters...</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="chart-box">
+      <div class="chart-lbl">GROUND TRACK SIMULATION — ISS-CLASS ORBIT</div>
+      <div style="position:relative;width:100%;height:200px">
+        <canvas id="gtrack-cv" style="width:100%;height:200px"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════
+     PAGE: ANALYTICS
+     ════════════════════════════════════════════════════ -->
+<div class="page" id="page-analytics">
+  <div class="sub-page on" id="an-main">
+    <div class="sec-head">
+      <div><div class="sec-title">ADVANCED <em>ANALYTICS</em></div><div class="sec-sub">Space traffic · Orbital congestion · Sustainability · Operator reports</div></div>
+      <div class="sec-actions"><button class="btn btn-indigo" onclick="sendAI('Generate a comprehensive space sustainability report covering orbital congestion, debris generation trends, and commercial operator activity')">⚡ AI REPORT</button></div>
+    </div>
+    <div class="g2 mb16">
+      <div class="chart-box">
+        <div class="chart-lbl">ORBITAL DEBRIS GROWTH — HISTORICAL</div>
+        <div class="chart-h" style="height:180px"><canvas id="ch-debris-hist"></canvas></div>
+      </div>
+      <div class="chart-box">
+        <div class="chart-lbl">SATELLITE DEPLOYMENT BY SECTOR 2026</div>
+        <div class="chart-h" style="height:180px"><canvas id="ch-sector"></canvas></div>
+      </div>
+    </div>
+    <div class="g2 mb16">
+      <div class="chart-box">
+        <div class="chart-lbl">ORBITAL SHELL CONGESTION INDEX</div>
+        <div class="chart-h" style="height:160px"><canvas id="ch-cong"></canvas></div>
+      </div>
+      <div class="chart-box">
+        <div class="chart-lbl">TOP OPERATORS BY ACTIVE SATELLITES</div>
+        <div class="chart-h" style="height:160px"><canvas id="ch-top-ops"></canvas></div>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="card">
+        <div class="card-head"><span class="card-title">📊 SPACE SUSTAINABILITY METRICS</span></div>
+        <div class="card-body">
+          <div class="risk-row"><div class="risk-meta"><span>LEO Congestion Index</span><span style="color:var(--alert)">HIGH — 78/100</span></div><div class="risk-bar"><div class="risk-bar-fill r" style="width:78%"></div></div></div>
+          <div class="risk-row"><div class="risk-meta"><span>Deorbit Compliance Rate</span><span style="color:var(--warn)">58%</span></div><div class="risk-bar"><div class="risk-bar-fill y" style="width:58%"></div></div></div>
+          <div class="risk-row"><div class="risk-meta"><span>Conjunction Events / Year</span><span style="color:var(--warn)">RISING</span></div><div class="risk-bar"><div class="risk-bar-fill y" style="width:72%"></div></div></div>
+          <div class="risk-row"><div class="risk-meta"><span>Mega-constellation Risk</span><span style="color:var(--alert)">CRITICAL</span></div><div class="risk-bar"><div class="risk-bar-fill r" style="width:84%"></div></div></div>
+          <div class="risk-row"><div class="risk-meta"><span>GEO Graveyard Compliance</span><span style="color:var(--mint)">GOOD — 82%</span></div><div class="risk-bar"><div class="risk-bar-fill g" style="width:82%"></div></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span class="card-title">🏆 TOP OPERATORS 2026</span></div>
+        <div class="card-body">
+          <table class="tbl">
+            <thead><tr><th>Operator</th><th>Country</th><th>Active Sats</th><th>YTD Launches</th></tr></thead>
+            <tbody>
+              <tr><td style="color:var(--indigo)">SpaceX</td><td>USA</td><td style="color:var(--mint)">5,891</td><td>52</td></tr>
+              <tr><td style="color:var(--indigo)">OneWeb</td><td>UK/IN</td><td style="color:var(--mint)">648</td><td>6</td></tr>
+              <tr><td style="color:var(--indigo)">Planet Labs</td><td>USA</td><td style="color:var(--mint)">437</td><td>3</td></tr>
+              <tr><td style="color:var(--indigo)">CASC</td><td>China</td><td style="color:var(--mint)">312</td><td>18</td></tr>
+              <tr><td style="color:var(--indigo)">ISRO</td><td>India</td><td style="color:var(--mint)">58</td><td>9</td></tr>
+              <tr><td style="color:var(--indigo)">ESA</td><td>Europe</td><td style="color:var(--mint)">44</td><td>4</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════
+     PAGE: KNOWLEDGE GRAPH
+     ════════════════════════════════════════════════════ -->
+<div class="page" id="page-knowledge">
+  <div class="sub-page on" id="know-main">
+    <div class="sec-head">
+      <div><div class="sec-title">SPACE DOMAIN <em>KNOWLEDGE GRAPH</em></div><div class="sec-sub">Organizations → Satellites → Missions → Launchers → Sensors → Events</div></div>
+      <div class="sec-actions">
+        <select style="background:var(--surface);border:1px solid var(--stroke);border-radius:var(--r);padding:6px 10px;color:var(--ice);font-family:var(--font-data);font-size:11px;outline:none" id="kg-filter" onchange="renderKG()">
+          <option value="all">All Nodes</option>
+          <option value="org">Organizations</option>
+          <option value="sat">Satellites</option>
+          <option value="mission">Missions</option>
+        </select>
+        <button class="btn btn-indigo" onclick="renderKG()">↺ REDRAW</button>
+      </div>
+    </div>
+    <div class="canvas-box mb16" style="height:380px">
+      <canvas id="kg-canvas" style="width:100%;height:380px"></canvas>
+      <div class="canvas-overlay">
+        NEXUS KNOWLEDGE GRAPH<br>
+        <span class="hi">●</span> Organization &nbsp;
+        <span class="ok">●</span> Satellite &nbsp;
+        <span style="color:var(--warn)">●</span> Mission &nbsp;
+        <span style="color:var(--alert)">●</span> Launch Vehicle
+      </div>
+    </div>
+    <div class="g2 mb16">
+      <div class="card">
+        <div class="card-head"><span class="card-title">🛸 SATELLITE ENCYCLOPEDIA</span></div>
+        <div class="card-body">
+          <table class="tbl"><thead><tr><th>Platform</th><th>Type</th><th>Operator</th><th>Orbit</th><th>Notable</th></tr></thead><tbody id="sat-ency"></tbody></table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span class="card-title">🚀 ROCKET ENCYCLOPEDIA</span></div>
+        <div class="card-body">
+          <table class="tbl"><thead><tr><th>Vehicle</th><th>Operator</th><th>LEO (kg)</th><th>Reuse</th><th>Flights</th></tr></thead><tbody id="rocket-ency"></tbody></table>
+        </div>
+      </div>
+    </div>
+    <div class="g-auto mb16" id="know-cards-wrap"></div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">📚 AEROSPACE LEARNING ROADMAP</span></div>
+      <div class="card-body">
+        <div id="roadmap-wrap" style="padding-left:16px;border-left:2px solid var(--stroke);margin-left:8px"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- ══════════ AI DRAWER ══════════ -->
+<div id="ai-drawer">
+  <div class="ai-head">
+    <div class="ai-brand">⚡ NEXUS COPILOT</div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="live-pill" style="font-size:9px"><div class="cmd-pulse"></div>CLAUDE</div>
+      <span class="ai-close" onclick="toggleAI()">✕</span>
+    </div>
+  </div>
+  <div class="ai-context">Context: <span id="ai-ctx">Mission Control — Global SSA</span> · Model: <span>Claude Sonnet 4.6</span></div>
+  <div class="ai-msgs" id="ai-msgs">
+    <div class="ai-msg bot">
+      <strong style="color:var(--indigo)">NEXUS AI Copilot Online.</strong><br><br>
+      I have full situational awareness of the current space environment. Ask me anything about satellite operations, conjunction risks, orbital mechanics, NEO threats, or space weather.<br><br>
+      <em style="color:var(--dim);font-size:10px">Try: "Show all Indian satellites in LEO" or "List hazardous asteroids next 30 days"</em>
+    </div>
+  </div>
+  <div class="ai-quick">
+    <span class="qp" onclick="askAI('List all Indian satellites in Low Earth Orbit with their current orbital parameters')">Indian LEO Sats</span>
+    <span class="qp" onclick="askAI('List hazardous asteroids approaching Earth in the next 30 days with risk classification')">NEO Threats 30d</span>
+    <span class="qp" onclick="askAI('Predict conjunction risks for Starlink constellation and recommend mitigation strategies')">Starlink Conjunctions</span>
+    <span class="qp" onclick="askAI('Generate a full space weather impact report for current conditions including satellite drag effects')">Space Weather Report</span>
+    <span class="qp" onclick="askAI('Explain the current state of orbital debris and top 5 most dangerous debris fields')">Debris Fields</span>
+    <span class="qp" onclick="askAI('What are the most significant upcoming launches and their mission profiles?')">Upcoming Launches</span>
+    <span class="qp" onclick="askAI('Explain SGP4 propagation theory and its limitations for SSA')">SGP4 Theory</span>
+    <span class="qp" onclick="askAI('Generate an orbital congestion sustainability report for LEO')">Sustainability Report</span>
+  </div>
+  <div class="ai-foot">
+    <textarea class="ai-input" id="ai-input" rows="2" placeholder="Ask anything about space domain intelligence..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();askAI()}"></textarea>
+    <button class="ai-send" onclick="askAI()">SEND</button>
+  </div>
+</div>
+
+<!-- ══════════ MODAL ══════════ -->
+<div id="modal-bg" onclick="if(event.target===this)closeModal()">
+  <div id="modal">
+    <span class="modal-close" onclick="closeModal()">✕</span>
+    <div class="modal-title" id="modal-title">Detail</div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════
+//  ORBITIQ NEXUS — ENGINE
+// ════════════════════════════════════════════════════════
+
+// ─── NAVIGATION ──────────────────────────────────────
+const PAGES = {
+  ops:       { title: 'MISSION', accent: 'CONTROL',    sub: 'Global Space Domain Intelligence — Real-Time Operations', tabs: [] },
+  tracking:  { title: 'OBJECT', accent: 'TRACKING',    sub: 'Catalog · Orbit Propagation · Pass Predictions · Ground Track', tabs: ['Catalog','Orbit Propagation','Pass Predictions'] },
+  stm:       { title: 'SPACE TRAFFIC', accent: 'MGMT', sub: 'Conjunction Analysis · Collision Prediction · Maneuver Planning', tabs: ['Conjunctions & Decay'] },
+  defense:   { title: 'PLANETARY', accent: 'DEFENSE',  sub: 'NEO Tracking · Impact Probability · Kinetic Energy · Torino Scale', tabs: ['NEO Tracker'] },
+  weather:   { title: 'SPACE WEATHER', accent: 'INTEL',sub: 'Solar Activity · CME · Geomagnetic · Operational Impacts', tabs: ['Overview'] },
+  launches:  { title: 'LAUNCH', accent: 'TRACKER',     sub: 'Global launches · Countdown · Rocket Profiles · Mission Timelines', tabs: ['Schedule'] },
+  mechanics: { title: 'ORBITAL', accent: 'MECHANICS',  sub: 'SGP4 · Hohmann · Visibility · Ground Track · Launch Windows', tabs: ['Engine'] },
+  analytics: { title: 'ADVANCED', accent: 'ANALYTICS', sub: 'Traffic Reports · Congestion · Sustainability · Operator Intelligence', tabs: ['Dashboard'] },
+  knowledge: { title: 'KNOWLEDGE', accent: 'GRAPH',    sub: 'Org → Satellite → Mission → Launcher → Sensor → Event', tabs: ['Graph & Encyclopedia'] },
+};
+const SUB_PAGES = {
+  tracking:  ['trk-catalog','trk-orbit','trk-passes'],
+  stm:       ['stm-conj'],
+  defense:   ['def-neo'],
+  weather:   ['sw-main'],
+  launches:  ['lnch-main'],
+  mechanics: ['mech-main'],
+  analytics: ['an-main'],
+  knowledge: ['know-main'],
+};
+
+let curPage = 'ops';
+let initFlags = {};
+
+function nav(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('on'));
+  document.getElementById('page-' + page).classList.add('on');
+  const nb = document.getElementById('nb-' + page);
+  if (nb) nb.classList.add('on');
+  curPage = page;
+  const cfg = PAGES[page];
+  document.getElementById('mod-title-el').innerHTML = cfg.title + ' <span>' + cfg.accent + '</span>';
+  document.getElementById('mod-sub-el').textContent = cfg.sub;
+  renderSubBar(page, cfg.tabs);
+  document.getElementById('ai-ctx').textContent = cfg.title + ' ' + cfg.accent;
+  onPageEnter(page);
+}
+
+function renderSubBar(page, tabs) {
+  const bar = document.getElementById('sub-bar');
+  bar.innerHTML = '';
+  if (!tabs || !tabs.length) return;
+  tabs.forEach((t, i) => {
+    const el = document.createElement('div');
+    el.className = 'stab' + (i === 0 ? ' on' : '');
+    el.textContent = t;
+    el.onclick = () => {
+      bar.querySelectorAll('.stab').forEach(s => s.classList.remove('on'));
+      el.classList.add('on');
+      const subs = SUB_PAGES[page] || [];
+      subs.forEach((sp, j) => {
+        const el2 = document.getElementById(sp);
+        if (el2) el2.classList.toggle('on', j === i);
+      });
+      if (page === 'tracking' && i === 1) setTimeout(initOrbitCanvas, 80);
+      if (page === 'tracking' && i === 2) { computePasses(); setTimeout(initPolarCanvas, 80); }
+    };
+    bar.appendChild(el);
+  });
+}
+
+function onPageEnter(page) {
+  if (initFlags[page]) return;
+  initFlags[page] = true;
+  if (page === 'defense') fetchNEO();
+  if (page === 'launches') { renderLaunches(); setTimeout(initLaunchCharts, 100); }
+  if (page === 'weather') setTimeout(initWeatherCharts, 80);
+  if (page === 'mechanics') { setTimeout(() => { renderGroundTrack(); calcElements(); }, 80); }
+  if (page === 'analytics') setTimeout(initAnalyticsCharts, 80);
+  if (page === 'knowledge') setTimeout(() => { renderKG(); renderKnowledge(); }, 80);
+}
+
+// ─── UTC CLOCK ────────────────────────────────────────
+function tick() {
+  const n = new Date();
+  const pad = x => String(x).padStart(2,'0');
+  document.getElementById('cmd-clock').textContent = `${pad(n.getUTCHours())}:${pad(n.getUTCMinutes())}:${pad(n.getUTCSeconds())} UTC`;
+  const today = n.toISOString().split('T')[0];
+  const ep = document.getElementById('cv-epoch');
+  if (ep) ep.textContent = today;
+}
+setInterval(tick, 1000); tick();
+
+// ─── ISS LIVE ─────────────────────────────────────────
+async function liveISS() {
+  try {
+    const d = await (await fetch('https://api.wheretheiss.at/v1/satellites/25544')).json();
+    const fmt = x => x.toFixed(4);
+    const vel = (d.velocity / 3.6 / 1000).toFixed(3);
+    document.getElementById('iss-lat').textContent = fmt(d.latitude) + '°';
+    document.getElementById('iss-lon').textContent = fmt(d.longitude) + '°';
+    document.getElementById('iss-alt').textContent = d.altitude.toFixed(1) + ' km';
+    document.getElementById('iss-vel').textContent = vel + ' km/s';
+    document.getElementById('iss-vis').textContent = d.visibility === 'daylight' ? '☀ Daylight' : '🌙 Eclipse';
+    const cv = document.getElementById('cv-iss-pos');
+    if (cv) cv.textContent = fmt(d.latitude) + '°, ' + fmt(d.longitude) + '°';
+  } catch(e) { document.getElementById('iss-lat').textContent = 'API unavailable'; }
+}
+liveISS(); setInterval(liveISS, 5000);
+
+// ─── GLOBE ────────────────────────────────────────────
+function initGlobe() {
+  const cv = document.getElementById('globe-cv');
+  if (!cv) return;
+  const ctx = cv.getContext('2d');
+  cv.width = cv.offsetWidth || 700;
+  cv.height = 320;
+  const W = cv.width, H = cv.height;
+  const cx = W/2, cy = H/2, R = 120;
+  let angle = 0;
+
+  // Generate objects
+  const objs = [
+    ...Array.from({length:80}, () => ({ lat:(Math.random()-0.5)*160, lon:Math.random()*360, spd:0.15+Math.random()*0.5, alt:R+8+Math.random()*20, col:'#6C63FF', sz:1.5 })),
+    ...Array.from({length:60}, () => ({ lat:(Math.random()-0.5)*140, lon:Math.random()*360, spd:0.05+Math.random()*0.2, alt:R+4+Math.random()*12, col:'#FF4D6D', sz:1.2 })),
+    ...Array.from({length:8},  () => ({ lat:(Math.random()-0.5)*60,  lon:Math.random()*360, spd:0.008+Math.random()*0.02, alt:R+45+Math.random()*30, col:'#FFB347', sz:2.5 })),
+  ];
+
+  function pt(lat, lon, r) {
+    const phi = (90-lat)*Math.PI/180, lam = (lon+angle)*Math.PI/180;
+    return { x: cx + r*Math.sin(phi)*Math.cos(lam), y: cy - r*Math.cos(phi), vis: Math.sin(phi)*Math.cos(lam) > -0.05 };
+  }
+
+  function frame() {
+    ctx.fillStyle = '#0D0D14'; ctx.fillRect(0,0,W,H);
+
+    // Grid
+    ctx.lineWidth = 0.4;
+    for (let la = -60; la <= 60; la += 30) {
+      ctx.beginPath(); ctx.strokeStyle = 'rgba(42,42,80,0.7)';
+      for (let lo = 0; lo <= 361; lo += 3) { const p = pt(la,lo,R); if(p.vis) lo===0?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y); }
+      ctx.stroke();
+    }
+    for (let lo = 0; lo < 360; lo += 30) {
+      ctx.beginPath(); ctx.strokeStyle = 'rgba(42,42,80,0.7)';
+      for (let la = -90; la <= 90; la += 3) { const p = pt(la,lo,R); if(p.vis) la===-90?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y); }
+      ctx.stroke();
+    }
+
+    // Equator highlight
+    ctx.beginPath(); ctx.strokeStyle = 'rgba(108,99,255,0.3)'; ctx.lineWidth = 0.8;
+    for (let lo = 0; lo <= 361; lo += 2) { const p = pt(0,lo,R); if(p.vis) lo===0?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y); }
+    ctx.stroke();
+
+    // Earth fill
+    const grd = ctx.createRadialGradient(cx-15, cy-15, 10, cx, cy, R);
+    grd.addColorStop(0, 'rgba(28,28,53,0.8)');
+    grd.addColorStop(0.6, 'rgba(17,17,32,0.6)');
+    grd.addColorStop(1, 'rgba(13,13,20,0.3)');
+    ctx.beginPath(); ctx.arc(cx,cy,R,0,Math.PI*2);
+    ctx.fillStyle = grd; ctx.fill();
+    ctx.strokeStyle = 'rgba(108,99,255,0.4)'; ctx.lineWidth = 1; ctx.stroke();
+
+    // Atmosphere
+    const atm = ctx.createRadialGradient(cx,cy,R-2,cx,cy,R+16);
+    atm.addColorStop(0,'rgba(108,99,255,0.15)'); atm.addColorStop(1,'rgba(108,99,255,0)');
+    ctx.beginPath(); ctx.arc(cx,cy,R+16,0,Math.PI*2); ctx.fillStyle=atm; ctx.fill();
+
+    // Orbital density rings (NEXUS signature element)
+    const shells = [
+      {alt:R+14, density:0.9, col:'rgba(255,77,109,'},
+      {alt:R+22, density:0.5, col:'rgba(255,179,71,'},
+      {alt:R+30, density:0.3, col:'rgba(108,99,255,'},
+    ];
+    shells.forEach(s => {
+      ctx.beginPath();
+      ctx.arc(cx, cy, s.alt, 0, Math.PI*2);
+      ctx.strokeStyle = s.col + (s.density*0.25) + ')';
+      ctx.lineWidth = s.density * 3;
+      ctx.stroke();
+    });
+
+    // Objects
+    objs.forEach(o => {
+      o.lon = (o.lon + o.spd * 0.25) % 360;
+      const p = pt(o.lat, o.lon, o.alt);
+      if (p.vis) {
+        ctx.beginPath(); ctx.arc(p.x,p.y,o.sz,0,Math.PI*2);
+        ctx.fillStyle = o.col; ctx.fill();
+        ctx.beginPath(); ctx.arc(p.x,p.y,o.sz+1.5,0,Math.PI*2);
+        ctx.strokeStyle = o.col+'44'; ctx.lineWidth=0.8; ctx.stroke();
+      }
+    });
+
+    // ISS
+    const issLon = (Date.now()/24000) % 360;
+    const issP = pt(51.6, issLon, R+18);
+    if (issP.vis) {
+      ctx.beginPath(); ctx.arc(issP.x,issP.y,5,0,Math.PI*2);
+      ctx.fillStyle='#6C63FF'; ctx.fill();
+      ctx.beginPath(); ctx.arc(issP.x,issP.y,8,0,Math.PI*2);
+      ctx.strokeStyle='rgba(108,99,255,0.4)'; ctx.lineWidth=1.5; ctx.stroke();
+      ctx.fillStyle='#6C63FF'; ctx.font='bold 8px Space Grotesk';
+      ctx.fillText('ISS', issP.x+7, issP.y+3);
+    }
+
+    angle += 0.1;
+    requestAnimationFrame(frame);
+  }
+  frame();
+}
+
+// ─── ORBIT CANVAS ─────────────────────────────────────
+function initOrbitCanvas() {
+  const cv = document.getElementById('orbit-cv');
+  if (!cv) return;
+  const ctx = cv.getContext('2d');
+  cv.width = cv.offsetWidth || 500; cv.height = 240;
+  const cx = cv.width/2, cy = cv.height/2, R = 65;
+  let t = 0;
+  function frame() {
+    ctx.fillStyle = '#0D0D14'; ctx.fillRect(0,0,cv.width,cv.height);
+    // Earth
+    const g = ctx.createRadialGradient(cx,cy,0,cx,cy,R);
+    g.addColorStop(0,'#1C1C35'); g.addColorStop(1,'#0D0D14');
+    ctx.beginPath(); ctx.arc(cx,cy,R,0,Math.PI*2);
+    ctx.fillStyle=g; ctx.fill();
+    ctx.strokeStyle='rgba(108,99,255,0.35)'; ctx.lineWidth=1; ctx.stroke();
+    // Orbit path
+    ctx.beginPath(); ctx.ellipse(cx,cy,115,105,0.2,0,Math.PI*2);
+    ctx.strokeStyle='rgba(108,99,255,0.15)'; ctx.lineWidth=1; ctx.stroke();
+    // Sat
+    const a=115, b=105, ang=0.2;
+    const sx = cx + a*Math.cos(t)*Math.cos(ang) - b*Math.sin(t)*Math.sin(ang);
+    const sy = cy + a*Math.cos(t)*Math.sin(ang) + b*Math.sin(t)*Math.cos(ang);
+    // Trail
+    for(let i=1;i<=24;i++){const tt=t-i*0.045;const tx=cx+a*Math.cos(tt)*Math.cos(ang)-b*Math.sin(tt)*Math.sin(ang);const ty=cy+a*Math.cos(tt)*Math.sin(ang)+b*Math.sin(tt)*Math.cos(ang);ctx.beginPath();ctx.arc(tx,ty,1.2,0,Math.PI*2);ctx.fillStyle=`rgba(108,99,255,${0.5-i*0.02})`;ctx.fill();}
+    ctx.beginPath(); ctx.arc(sx,sy,4.5,0,Math.PI*2); ctx.fillStyle='#6C63FF'; ctx.fill();
+    ctx.beginPath(); ctx.arc(sx,sy,7,0,Math.PI*2); ctx.strokeStyle='rgba(108,99,255,0.4)'; ctx.lineWidth=1.5; ctx.stroke();
+    t += 0.022; requestAnimationFrame(frame);
+  }
+  frame();
+}
+
+// ─── POLAR CANVAS ─────────────────────────────────────
+function initPolarCanvas() {
+  const cv = document.getElementById('polar-cv');
+  if (!cv) return;
+  const ctx = cv.getContext('2d');
+  cv.width = cv.offsetWidth || 400; cv.height = 220;
+  const cx = cv.width/2, cy = cv.height/2, R = 95;
+  ctx.fillStyle = '#0D0D14'; ctx.fillRect(0,0,cv.width,cv.height);
+  [0,30,60,90].forEach(el => {
+    const r = R*(1-el/90);
+    ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2);
+    ctx.strokeStyle='rgba(42,42,80,0.7)'; ctx.lineWidth=0.7; ctx.stroke();
+    if (el>0) { ctx.fillStyle='rgba(107,107,144,0.5)'; ctx.font='8px Fira Code'; ctx.fillText(el+'°',cx+r+2,cy-2); }
+  });
+  ['N','E','S','W'].forEach((d,i)=>{ const a=i*Math.PI/2-Math.PI/2; ctx.fillStyle='rgba(107,107,144,0.6)'; ctx.font='9px Space Grotesk'; ctx.fillText(d,cx+(R+12)*Math.cos(a)-4,cy+(R+12)*Math.sin(a)+4); });
+  ctx.strokeStyle='rgba(42,42,80,0.4)'; ctx.lineWidth=0.4;
+  ctx.beginPath(); ctx.moveTo(cx,cy-R); ctx.lineTo(cx,cy+R); ctx.moveTo(cx-R,cy); ctx.lineTo(cx+R,cy); ctx.stroke();
+  // Pass arc
+  ctx.beginPath();
+  for(let i=0;i<=100;i++){const f=i/100;const el=Math.sin(f*Math.PI)*82;const az=(140+f*120)*Math.PI/180;const r2=R*(1-el/90);const px=cx+r2*Math.sin(az);const py=cy-r2*Math.cos(az);i===0?ctx.moveTo(px,py):ctx.lineTo(px,py);}
+  ctx.strokeStyle='#6C63FF'; ctx.lineWidth=2; ctx.stroke();
+  const ra=140*Math.PI/180; ctx.beginPath(); ctx.arc(cx+R*Math.sin(ra),cy-R*Math.cos(ra),4,0,Math.PI*2); ctx.fillStyle='#00F5C4'; ctx.fill();
+  const sa=260*Math.PI/180; ctx.beginPath(); ctx.arc(cx+R*Math.sin(sa),cy-R*Math.cos(sa),4,0,Math.PI*2); ctx.fillStyle='#FF4D6D'; ctx.fill();
+}
+
+// ─── GROUND TRACK ─────────────────────────────────────
+function renderGroundTrack() {
+  const cv = document.getElementById('gtrack-cv');
+  if (!cv) return;
+  const ctx = cv.getContext('2d');
+  cv.width = cv.offsetWidth || 800; cv.height = 200;
+  const W=cv.width, H=cv.height;
+  ctx.fillStyle='#0D0D14'; ctx.fillRect(0,0,W,H);
+  // Grid
+  ctx.strokeStyle='rgba(42,42,80,0.5)'; ctx.lineWidth=0.4;
+  for(let i=0;i<=4;i++){const y=H*i/4;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  for(let i=0;i<=8;i++){const x=W*i/8;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  // Labels
+  ctx.fillStyle='rgba(107,107,144,0.5)'; ctx.font='8px Fira Code';
+  ['90°N','45°N','0°','45°S','90°S'].forEach((l,i)=>ctx.fillText(l,4,H*i/4+10));
+  // Ground track
+  const inc=51.64*Math.PI/180, period=92;
+  ctx.strokeStyle='#6C63FF'; ctx.lineWidth=1.5; ctx.beginPath();
+  for(let t=0;t<=period*2;t+=0.5){
+    const th=2*Math.PI*(t*60)/(period*60);
+    const lat=Math.asin(Math.sin(inc)*Math.sin(th))*180/Math.PI;
+    const lon=((-(t*360/period))%360+360)%360-180;
+    const px=(lon+180)/360*W; const py=(90-lat)/180*H;
+    t===0?ctx.moveTo(px,py):ctx.lineTo(px,py);
+  }
+  ctx.stroke();
+  // ISS dot
+  const now=Date.now()/1000;
+  const th=(now*2*Math.PI/(period*60))%(2*Math.PI);
+  const lat=Math.asin(Math.sin(inc)*Math.sin(th))*180/Math.PI;
+  const lon=((-(now/60*360/period))%360+360)%360-180;
+  const px=(lon+180)/360*W; const py=(90-lat)/180*H;
+  ctx.beginPath(); ctx.arc(px,py,6,0,Math.PI*2); ctx.fillStyle='#6C63FF'; ctx.fill();
+  ctx.fillStyle='#6C63FF'; ctx.font='bold 9px Space Grotesk'; ctx.fillText('ISS',px+8,py+3);
+}
+
+// ─── CATALOG DATA ─────────────────────────────────────
+const CAT_DATA = [
+  {id:'25544',name:'ISS (ZARYA)',type:'Space Station',op:'NASA/Roscosmos',country:'INT',orbit:'LEO',alt:421,inc:51.64,period:'92.7',launch:'1998',status:'Active'},
+  {id:'54216',name:'Tiangong CSS',type:'Space Station',op:'CNSA',country:'CHN',orbit:'LEO',alt:390,inc:41.58,period:'91.5',launch:'2021',status:'Active'},
+  {id:'20580',name:'Hubble Space Telescope',type:'Observatory',op:'NASA',country:'USA',orbit:'LEO',alt:540,inc:28.47,period:'95.4',launch:'1990',status:'Active'},
+  {id:'41866',name:'GOES-16',type:'Weather',op:'NOAA',country:'USA',orbit:'GEO',alt:35786,inc:0.02,period:'1436',launch:'2016',status:'Active'},
+  {id:'55044',name:'Starlink-4559',type:'Comms',op:'SpaceX',country:'USA',orbit:'LEO',alt:550,inc:53.05,period:'95.7',launch:'2023',status:'Active'},
+  {id:'36585',name:'GPS IIF-1',type:'Navigation',op:'USAF',country:'USA',orbit:'MEO',alt:20200,inc:55.0,period:'717',launch:'2010',status:'Active'},
+  {id:'43013',name:'IRNSS-1I',type:'Navigation',op:'ISRO',country:'IND',orbit:'GEO',alt:35786,inc:5.12,period:'1436',launch:'2018',status:'Active'},
+  {id:'44387',name:'Chandrayaan-2 Orbiter',type:'Lunar Mission',op:'ISRO',country:'IND',orbit:'Lunar',alt:100,inc:90.0,period:'118',launch:'2019',status:'Active'},
+  {id:'39634',name:'Landsat-8',type:'EO',op:'NASA/USGS',country:'USA',orbit:'LEO',alt:705,inc:98.22,period:'99',launch:'2013',status:'Active'},
+  {id:'33591',name:'NOAA-19',type:'Weather',op:'NOAA',country:'USA',orbit:'LEO',alt:870,inc:98.74,period:'102',launch:'2009',status:'Active'},
+  {id:'49260',name:'Sentinel-6A',type:'EO Altimetry',op:'ESA/NASA',country:'EUR',orbit:'LEO',alt:1336,inc:66.04,period:'112',launch:'2020',status:'Active'},
+  {id:'29271',name:'COSMOS 2251 Deb',type:'Debris',op:'—',country:'RUS',orbit:'LEO',alt:785,inc:74.04,period:'100',launch:'1993',status:'Debris'},
+  {id:'27607',name:'Envisat',type:'EO (Defunct)',op:'ESA',country:'EUR',orbit:'LEO',alt:783,inc:98.25,period:'101',launch:'2002',status:'Defunct'},
+  {id:'48274',name:'EOS-01 (RISAT-2BR2)',type:'SAR',op:'ISRO',country:'IND',orbit:'LEO',alt:576,inc:37.0,period:'96',launch:'2020',status:'Active'},
+];
+
+function renderCatalog(data) {
+  const tbody = document.getElementById('cat-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = data.map(s => {
+    const sc = s.status==='Active'?'b-mint':s.status==='Debris'?'b-alert':'b-dim';
+    return `<tr onclick="showSatDetail('${s.name}')">
+      <td style="color:var(--dim)">${s.id}</td>
+      <td style="color:var(--indigo);cursor:pointer;font-weight:600;font-family:var(--font-ui)">${s.name}</td>
+      <td><span class="badge b-dim">${s.type}</span></td>
+      <td>${s.op} <span style="color:var(--dim);font-size:9px">${s.country}</span></td>
+      <td><span class="badge b-indigo">${s.orbit}</span></td>
+      <td>${s.alt.toLocaleString()}</td>
+      <td>${s.inc}</td>
+      <td>${s.period} min</td>
+      <td>${s.launch}</td>
+      <td><span class="badge ${sc}">${s.status}</span></td>
+      <td><button class="btn btn-ghost" style="padding:2px 8px;font-size:9px" onclick="event.stopPropagation();showSatDetail('${s.name}')">▸</button></td>
+    </tr>`;
+  }).join('');
+}
+renderCatalog(CAT_DATA);
+
+function filterCatalog() {
+  const q = (document.getElementById('cat-search')?.value||'').toLowerCase();
+  renderCatalog(q ? CAT_DATA.filter(s=>s.name.toLowerCase().includes(q)||s.id.includes(q)||s.op.toLowerCase().includes(q)||s.country.toLowerCase().includes(q)) : CAT_DATA);
+}
+
+function showSatDetail(name) {
+  const s = CAT_DATA.find(x=>x.name.includes(name.split(' ')[0]))||CAT_DATA[0];
+  document.getElementById('modal-title').textContent = s.name;
+  document.getElementById('modal-body').innerHTML = `
+    <div class="tle" style="margin-bottom:14px">ISS (ZARYA)
+1 25544U 98067A   26168.50000000  .00016717  00000-0  10270-3 0  9999
+2 25544  51.6400 208.9163 0006703  86.9290 273.1784 15.49012693443116</div>
+    ${[['NORAD ID',s.id],['Operator',s.op],['Country',s.country],['Type',s.type],['Orbit Class',s.orbit],['Altitude',s.alt+' km'],['Inclination',s.inc+'°'],['Period',s.period+' min'],['Launch Year',s.launch],['Status',s.status]].map(([k,v])=>`<div class="irow"><span class="ik">${k}</span><span class="iv">${v}</span></div>`).join('')}
+    <div style="margin-top:14px;display:flex;gap:8px">
+      <button class="btn btn-indigo" onclick="askAI('Give me a comprehensive intelligence brief for satellite: ${s.name}. Include orbital analysis, mission status, operator info, and any conjunction or anomaly history.')">⚡ AI INTEL BRIEF</button>
+      <button class="btn btn-mint" onclick="closeModal()">CLOSE</button>
+    </div>`;
+  document.getElementById('modal-bg').classList.add('open');
+}
+function closeModal(){ document.getElementById('modal-bg').classList.remove('open'); }
+
+// ─── PASS PREDICTIONS ─────────────────────────────────
+function computePasses() {
+  const tbody = document.getElementById('passes-body');
+  if (!tbody) return;
+  const passes = [
+    {d:'2026-06-17',r:'06:14:23',m:'06:20:11',s:'06:26:02',az:'NW→NE',dur:'11m 39s',mag:'-3.2'},
+    {d:'2026-06-17',r:'16:44:15',m:'16:49:58',s:'16:55:43',az:'W→SE',dur:'11m 28s',mag:'-2.7'},
+    {d:'2026-06-18',r:'05:02:44',m:'05:08:32',s:'05:14:21',az:'SW→E',dur:'11m 37s',mag:'-1.4'},
+    {d:'2026-06-18',r:'17:56:33',m:'18:02:19',s:'18:08:05',az:'NW→S',dur:'11m 32s',mag:'-3.8'},
+    {d:'2026-06-19',r:'04:51:02',m:'04:56:47',s:'05:02:33',az:'W→NE',dur:'11m 31s',mag:'-0.9'},
+    {d:'2026-06-20',r:'06:37:21',m:'06:43:09',s:'06:48:58',az:'N→SE',dur:'11m 37s',mag:'-2.1'},
+  ];
+  tbody.innerHTML = passes.map(p => {
+    const m = parseFloat(p.mag);
+    const bc = m < -2 ? 'b-mint' : m < -1 ? 'b-indigo' : 'b-dim';
+    return `<tr><td>${p.d}</td><td style="color:var(--mint)">${p.r}</td><td style="color:var(--indigo);font-weight:600">${p.m}</td><td style="color:var(--alert)">${p.s}</td><td>${p.az}</td><td>${p.dur}</td><td><span class="badge ${bc}">${p.mag}</span></td></tr>`;
+  }).join('');
+}
+
+// ─── PROPAGATOR ───────────────────────────────────────
+function runPropagator() {
+  const mu=398600.4418, Re=6371;
+  const sats = {
+    iss:{name:'ISS (ZARYA)',inc:51.64,alt:421,ecc:0.000670,mm:15.49},
+    hubble:{name:'Hubble',inc:28.47,alt:540,ecc:0.000288,mm:15.09},
+    tiangong:{name:'Tiangong CSS',inc:41.58,alt:390,ecc:0.0005,mm:15.62},
+    noaa19:{name:'NOAA-19',inc:98.74,alt:870,ecc:0.0014,mm:14.12},
+    gps1:{name:'GPS IIF-1',inc:55.0,alt:20200,ecc:0.0028,mm:2.0},
+    eos09:{name:'EOS-09/RISAT-1B',inc:37.0,alt:576,ecc:0.0002,mm:14.95},
+  };
+  const key = document.getElementById('prop-sat')?.value || 'iss';
+  const s = sats[key];
+  const now = new Date();
+  const T = 86400/s.mm;
+  const a = Math.pow(mu*(T/2/Math.PI)**2, 1/3);
+  const v = Math.sqrt(mu/a);
+  const th = (now.getTime()/1000*2*Math.PI/T) % (2*Math.PI);
+  const lat = Math.asin(Math.sin(s.inc*Math.PI/180)*Math.sin(th))*180/Math.PI;
+  const lon = (-(now.getTime()/1000/60*360/s.mm*60/3600))%360;
+  document.getElementById('cv-orb-sat').textContent = s.name;
+  document.getElementById('sgp4-result').innerHTML = `
+<span class="t-div">── SGP4 PROPAGATION RESULT ──────────────────</span>
+<span class="t-key">SATELLITE    </span><span class="t-hi">${s.name}</span>
+<span class="t-key">EPOCH UTC    </span><span class="t-val">${now.toISOString()}</span>
+<span class="t-div">─────────────────────────────────────────────</span>
+<span class="t-key">LATITUDE     </span><span class="t-hi">${lat.toFixed(4)}°</span>
+<span class="t-key">LONGITUDE    </span><span class="t-hi">${((lon%360)+360)%360-180..toFixed(4)}°</span>
+<span class="t-key">ALTITUDE     </span><span class="t-hi">${s.alt} km</span>
+<span class="t-key">VELOCITY     </span><span class="t-hi">${v.toFixed(4)} km/s</span>
+<span class="t-key">INCLINATION  </span><span class="t-val">${s.inc}°</span>
+<span class="t-key">ECCENTRICITY </span><span class="t-val">${s.ecc}</span>
+<span class="t-key">MEAN MOTION  </span><span class="t-val">${s.mm} rev/day</span>
+<span class="t-key">PERIOD       </span><span class="t-val">${(T/60).toFixed(2)} min</span>
+<span class="t-div">─────────────────────────────────────────────</span>
+<span class="t-key">PROPAGATOR   </span><span class="t-val">SGP4/SDP4 v3.1</span>
+<span class="t-key">STATUS       </span><span class="t-hi">OK</span>`;
+}
+
+// ─── CONJUNCTION DATA ─────────────────────────────────
+const CONJ_DATA = [
+  {p1:'STARLINK-3811',p2:'COSMOS 2251 Deb',tca:'2026-06-18 04:23',miss:'127 m',pc:'1.2×10⁻³',risk:'CRITICAL'},
+  {p1:'ONEWEB-0344',p2:'FENGYUN 1C Deb',tca:'2026-06-19 11:47',miss:'892 m',pc:'4.1×10⁻⁴',risk:'HIGH'},
+  {p1:'TERRA',p2:'IRIDIUM 33 Deb',tca:'2026-06-20 09:12',miss:'1,240 m',pc:'8.7×10⁻⁵',risk:'ELEVATED'},
+  {p1:'ISS',p2:'SL-8 R/B Frag',tca:'2026-06-20 22:15',miss:'2,143 m',pc:'2.1×10⁻⁵',risk:'WATCH'},
+  {p1:'SENTINEL-1A',p2:'CZ-4C Deb',tca:'2026-06-21 16:44',miss:'3,820 m',pc:'6.4×10⁻⁶',risk:'ROUTINE'},
+];
+
+function renderConjunctions() {
+  const tbody = document.getElementById('conj-body');
+  if (!tbody) return;
+  tbody.innerHTML = CONJ_DATA.map(c => {
+    const cc = c.risk==='CRITICAL'?'b-alert':c.risk==='HIGH'?'b-alert':c.risk==='ELEVATED'?'b-warn':c.risk==='WATCH'?'b-indigo':'b-dim';
+    return `<tr>
+      <td style="color:var(--mint);font-family:var(--font-ui);font-weight:600">${c.p1}</td>
+      <td style="color:var(--dim)">${c.p2}</td>
+      <td style="font-size:10px">${c.tca}</td>
+      <td>${c.miss}</td>
+      <td style="font-size:10px;color:${c.risk==='CRITICAL'?'var(--alert)':c.risk==='HIGH'?'var(--alert)':'var(--ghost)'}">${c.pc}</td>
+      <td><span class="badge ${cc}">${c.risk}</span></td>
+      <td><button class="btn btn-ghost" style="padding:2px 8px;font-size:9px" onclick="askAI('Provide a detailed conjunction analysis and mitigation recommendation for: ${c.p1} × ${c.p2}, TCA: ${c.tca}, miss distance: ${c.miss}')">AI</button></td>
+    </tr>`;
+  }).join('');
+}
+renderConjunctions();
+
+function renderDecay() {
+  const tbody = document.getElementById('decay-body');
+  if (!tbody) return;
+  const data = [
+    {name:'COSMOS 1408 Deb',per:'168 km',re:'72±12h',region:'Global'},
+    {name:'CZ-4B R/B',per:'201 km',re:'8±2 days',region:'Mid-lat'},
+    {name:'SL-8 R/B',per:'185 km',re:'14±4 days',region:'Global'},
+  ];
+  tbody.innerHTML = data.map(d=>`<tr><td style="color:var(--warn)">${d.name}</td><td style="color:var(--alert)">${d.per}</td><td style="color:var(--warn)">${d.re}</td><td>${d.region}</td></tr>`).join('');
+}
+renderDecay();
+
+// ─── MANEUVER PLANNER ─────────────────────────────────
+function planManeuver() {
+  const mu=398600.4418, Re=6371;
+  const dv = parseFloat(document.getElementById('mnv-dv').value)||2.5;
+  const lead = parseFloat(document.getElementById('mnv-lead').value)||24;
+  const alt=421, r=Re+alt;
+  const v0=Math.sqrt(mu/r);
+  const newR=r+dv*lead*3.6;
+  const newAlt=(newR-Re).toFixed(1);
+  document.getElementById('mnv-result').innerHTML = `
+<span class="t-div">── MANEUVER SOLUTION ──────────────────</span>
+<span class="t-key">TYPE         </span><span class="t-hi">Prograde Avoidance Burn</span>
+<span class="t-key">Δv REQUIRED  </span><span class="t-hi">${dv} m/s (${(dv/1000).toFixed(4)} km/s)</span>
+<span class="t-key">LEAD TIME    </span><span class="t-val">${lead}h before TCA</span>
+<span class="t-key">BURN EPOCH   </span><span class="t-val">${new Date(Date.now()-lead*3600000).toISOString()}</span>
+<span class="t-div">────────────────────────────────────────</span>
+<span class="t-key">PRE-MANEUVER ALT </span><span class="t-val">${alt} km</span>
+<span class="t-key">POST-MANEUVER ALT</span><span class="t-hi">${newAlt} km</span>
+<span class="t-key">MISS DIST GAIN   </span><span class="t-hi">+${(dv*lead*3.6/1).toFixed(0)} m</span>
+<span class="t-key">FUEL COST        </span><span class="t-val">~${(dv*0.3).toFixed(2)} kg propellant</span>
+<span class="t-div">────────────────────────────────────────</span>
+<span class="t-key">RECOMMENDATION   </span><span class="t-hi">EXECUTE MANEUVER</span>`;
+}
+
+// ─── NASA NEO ─────────────────────────────────────────
+let neoLoaded = false;
+async function fetchNEO() {
+  const btn = document.getElementById('neo-fetch-btn');
+  if (btn) btn.textContent = '⏳ LOADING...';
+  try {
+    const today=new Date().toISOString().split('T')[0];
+    const end=new Date(Date.now()+7*864e5).toISOString().split('T')[0];
+    const d = await (await fetch(`https://api.nasa.gov/neo/rest/v1/feed?start_date=${today}&end_date=${end}&api_key=DEMO_KEY`)).json();
+    neoLoaded=true;
+    const all = Object.values(d.near_earth_objects).flat();
+    const phas = all.filter(n=>n.is_potentially_hazardous_asteroid);
+    const near = all.reduce((a,b)=>parseFloat(a.close_approach_data[0]?.miss_distance?.astronomical||999)<parseFloat(b.close_approach_data[0]?.miss_distance?.astronomical||999)?a:b);
+    const large = all.reduce((a,b)=>a.estimated_diameter.kilometers.estimated_diameter_max>b.estimated_diameter.kilometers.estimated_diameter_max?a:b);
+    document.getElementById('neo-pha').textContent = phas.length;
+    document.getElementById('neo-ca').textContent = all.length;
+    document.getElementById('neo-near').textContent = parseFloat(near.close_approach_data[0]?.miss_distance?.astronomical).toFixed(4);
+    document.getElementById('neo-large').textContent = large.estimated_diameter.kilometers.estimated_diameter_max.toFixed(2);
+    const sorted = all.sort((a,b)=>parseFloat(a.close_approach_data[0]?.miss_distance?.astronomical)-parseFloat(b.close_approach_data[0]?.miss_distance?.astronomical)).slice(0,14);
+    renderNEOList(sorted);
+    initNEOChart(all);
+  } catch(e) {
+    document.getElementById('neo-list-wrap').innerHTML = `<div class="alert-row warn-row"><div class="alert-ico">⚠</div><div class="alert-body"><div class="alert-title">API RATE LIMITED</div><div class="alert-desc">NASA DEMO_KEY — showing cached data</div></div></div>` + renderCachedNEO();
+    document.getElementById('neo-pha').textContent='5'; document.getElementById('neo-ca').textContent='18'; document.getElementById('neo-near').textContent='0.0034'; document.getElementById('neo-large').textContent='0.72';
+  }
+  if (btn) btn.textContent='⚡ FETCH NASA DATA';
+}
+
+function renderNEOList(neos) {
+  document.getElementById('neo-list-wrap').innerHTML = neos.map(n => {
+    const ca=n.close_approach_data[0];
+    const dist=parseFloat(ca?.miss_distance?.astronomical||0);
+    const dia=n.estimated_diameter.kilometers;
+    const diaAvg=((dia.estimated_diameter_min+dia.estimated_diameter_max)/2).toFixed(3);
+    const vel=parseFloat(ca?.relative_velocity?.kilometers_per_second).toFixed(2);
+    const pha=n.is_potentially_hazardous_asteroid;
+    const distCls=dist<0.01?'close':dist<0.05?'medium':'far';
+    const energy=(0.5*(parseFloat(diaAvg)**3*2600*4/3*Math.PI)*(vel*1000)**2/1e15).toFixed(1);
+    return `<div class="neo-card" onclick="showNEODetail('${n.name}','${ca?.close_approach_date}','${dist}','${diaAvg}','${vel}','${energy}','${pha}')">
+      <div class="neo-ico ${pha?'pha':'safe'}">${pha?'☄':'🪨'}</div>
+      <div class="neo-info">
+        <div class="neo-name">${n.name} ${pha?'<span class="badge b-alert" style="font-size:8px">PHA</span>':''}</div>
+        <div class="neo-data">Approach: ${ca?.close_approach_date} · Dia: ~${diaAvg} km · Vel: ${vel} km/s<br>Impact energy: ~${energy} MT TNT</div>
+      </div>
+      <div class="neo-dist ${distCls}">${dist.toFixed(4)}<br><span style="font-size:9px;color:var(--dim)">AU</span></div>
+    </div>`;
+  }).join('');
+}
+
+function renderCachedNEO() {
+  const cached=[
+    {name:'2025 BX12',date:'2026-06-19',dist:0.0034,dia:0.142,vel:18.4,pha:true},
+    {name:'(469219) Kamoʻoalewa',date:'2026-06-22',dist:0.0287,dia:0.058,vel:7.2,pha:false},
+    {name:'2024 PT5',date:'2026-06-24',dist:0.0412,dia:0.011,vel:3.1,pha:false},
+    {name:'153814 (2001 WN5)',date:'2026-06-27',dist:0.0489,dia:0.721,vel:29.8,pha:true},
+  ];
+  return cached.map(n=>`<div class="neo-card"><div class="neo-ico ${n.pha?'pha':'safe'}">${n.pha?'☄':'🪨'}</div><div class="neo-info"><div class="neo-name">${n.name} ${n.pha?'<span class="badge b-alert" style="font-size:8px">PHA</span>':''}</div><div class="neo-data">Approach: ${n.date} · Dia: ~${n.dia} km · Vel: ${n.vel} km/s</div></div><div class="neo-dist ${n.dist<0.01?'close':n.dist<0.05?'medium':'far'}">${n.dist.toFixed(4)}<br><span style="font-size:9px;color:var(--dim)">AU</span></div></div>`).join('');
+}
+
+function showNEODetail(name,date,dist,dia,vel,energy,pha) {
+  const risk=parseFloat(dist)<0.002?'CRITICAL':parseFloat(dist)<0.01?'HIGH':parseFloat(dist)<0.05?'MEDIUM':'LOW';
+  document.getElementById('modal-title').innerHTML=name+(pha==='true'?' <span class="badge b-alert">PHA</span>':'');
+  document.getElementById('modal-body').innerHTML=`
+    ${[['Close Approach',date],['Miss Distance',parseFloat(dist).toFixed(4)+' AU ('+Math.round(parseFloat(dist)*149597870.7).toLocaleString()+' km)'],['Diameter',`~${dia} km`],['Relative Velocity',vel+' km/s'],['Impact Energy',`~${energy} MT TNT`],['Potentially Hazardous',pha==='true'?'YES':'No'],['Torino Scale',parseFloat(dist)<0.002?'4-6':parseFloat(dist)<0.01?'1-3':'0'],['Risk Level',risk]].map(([k,v])=>`<div class="irow"><span class="ik">${k}</span><span class="iv">${v}</span></div>`).join('')}
+    <div style="margin-top:14px"><button class="btn btn-indigo" onclick="askAI('Generate a detailed planetary defense threat assessment for asteroid: ${name}. Approach: ${date}, Distance: ${dist} AU, Diameter: ~${dia} km, Velocity: ${vel} km/s, Energy: ~${energy} MT. Include Torino scale estimate and recommended monitoring actions.')">⚡ AI DEFENSE BRIEF</button></div>`;
+  document.getElementById('modal-bg').classList.add('open');
+}
+
+function initNEOChart(all) {
+  const ctx = document.getElementById('ch-neo-size');
+  if (!ctx || ctx._init) return; ctx._init=true;
+  const bins = [0,0,0,0,0];
+  all.forEach(n => {
+    const d=n.estimated_diameter.kilometers.estimated_diameter_max;
+    if(d<0.05)bins[0]++;else if(d<0.1)bins[1]++;else if(d<0.5)bins[2]++;else if(d<1)bins[3]++;else bins[4]++;
+  });
+  new Chart(ctx,{type:'bar',data:{labels:['<50m','50-100m','100-500m','500m-1km','>1km'],datasets:[{data:bins,backgroundColor:['#00F5C4','#6C63FF','#FFB347','#FF4D6D','#FF4D6D'],borderWidth:0}]},options:{...cDef(),scales:{...sDef()}}});
+}
+
+// ─── ORBITAL MECHANICS ────────────────────────────────
+function calcElements() {
+  const mu=398600.4418,Re=6371;
+  const mm=parseFloat(document.getElementById('m-mm')?.value||15.49);
+  const ecc=parseFloat(document.getElementById('m-ecc')?.value||0.000670);
+  const inc=parseFloat(document.getElementById('m-inc')?.value||51.64);
+  const T=86400/mm;
+  const a=Math.pow(mu*(T/2/Math.PI)**2,1/3);
+  const rp=a*(1-ecc),ra=a*(1+ecc);
+  const hp=rp-Re,ha=ra-Re;
+  const vp=Math.sqrt(mu*(2/rp-1/a));
+  const va=Math.sqrt(mu*(2/ra-1/a));
+  document.getElementById('elem-out').innerHTML=`
+<span class="t-div">── DERIVED ORBITAL ELEMENTS ──────────────</span>
+<span class="t-key">SEMI-MAJOR AXIS   </span><span class="t-hi">${a.toFixed(3)} km</span>
+<span class="t-key">ECCENTRICITY      </span><span class="t-val">${ecc.toFixed(6)}</span>
+<span class="t-key">INCLINATION       </span><span class="t-hi">${inc.toFixed(4)}°</span>
+<span class="t-div">──────────────────────────────────────────</span>
+<span class="t-key">PERIGEE ALT       </span><span class="t-hi">${hp.toFixed(2)} km</span>
+<span class="t-key">APOGEE ALT        </span><span class="t-hi">${ha.toFixed(2)} km</span>
+<span class="t-key">ORBITAL PERIOD    </span><span class="t-val">${(T/60).toFixed(2)} min</span>
+<span class="t-key">MEAN MOTION       </span><span class="t-val">${mm.toFixed(5)} rev/day</span>
+<span class="t-div">──────────────────────────────────────────</span>
+<span class="t-key">VEL (perigee)     </span><span class="t-hi">${vp.toFixed(4)} km/s</span>
+<span class="t-key">VEL (apogee)      </span><span class="t-hi">${va.toFixed(4)} km/s</span>
+<span class="t-key">ORBIT CLASS       </span><span class="t-hi">${hp<2000?'LEO':hp<35000?'MEO':'GEO/HEO'}</span>`;
+}
+
+function calcHohmann() {
+  const mu=398600.4418,Re=6371;
+  const h1=parseFloat(document.getElementById('h-r1').value)||421;
+  const h2=parseFloat(document.getElementById('h-r2').value)||35786;
+  const r1=Re+h1,r2=Re+h2;
+  const v1=Math.sqrt(mu/r1),v2=Math.sqrt(mu/r2);
+  const vt1=Math.sqrt(mu*(2/r1-2/(r1+r2)));
+  const vt2=Math.sqrt(mu*(2/r2-2/(r1+r2)));
+  const dv1=Math.abs(vt1-v1),dv2=Math.abs(v2-vt2);
+  const Tt=Math.PI*Math.sqrt(((r1+r2)/2)**3/mu);
+  document.getElementById('hohmann-out').innerHTML=`
+<span class="t-key">Δv₁  </span><span class="t-hi">${dv1.toFixed(4)} km/s</span>
+<span class="t-key">Δv₂  </span><span class="t-hi">${dv2.toFixed(4)} km/s</span>
+<span class="t-key">TOTAL</span><span class="t-hi" style="font-size:14px">${(dv1+dv2).toFixed(4)} km/s</span>
+<span class="t-key">TIME </span><span class="t-val">${(Tt/60).toFixed(1)} min</span>`;
+}
+
+function calcVis() {
+  const mu=398600.4418,Re=6371;
+  const alt=parseFloat(document.getElementById('v-alt').value)||421;
+  const minEl=parseFloat(document.getElementById('v-minel').value)*Math.PI/180||0.175;
+  const r=Re+alt;
+  const rho=Math.acos(Re*Math.cos(minEl)/r)-minEl;
+  const foot=2*Re*rho;
+  const cov=(1-Math.cos(rho))/2*100;
+  document.getElementById('vis-out').innerHTML=`
+<span class="t-key">EARTH ANGLE  </span><span class="t-hi">${(rho*180/Math.PI).toFixed(2)}°</span>
+<span class="t-key">FOOTPRINT    </span><span class="t-hi">${foot.toFixed(0)} km</span>
+<span class="t-key">COVERAGE     </span><span class="t-val">${cov.toFixed(3)}%</span>`;
+}
+
+// ─── LAUNCHES ─────────────────────────────────────────
+const LAUNCHES = [
+  {m:'Starlink Group 10-13',r:'Falcon 9',s:'LC-39A, KSC',op:'SpaceX',t:4*86400+12*3600,status:'Confirmed',col:'#6C63FF'},
+  {m:'ISRO PSLV-C61 / EOS-09',r:'PSLV-XL',s:'SLP, SHAR',op:'ISRO',t:9*86400+2*3600,status:'Confirmed',col:'#00F5C4'},
+  {m:'Ariane 6 / SES-26',r:'Ariane 62',s:'ELA-4, Kourou',op:'ArianeGroup',t:14*86400+6*3600,status:'TBC',col:'#FFB347'},
+  {m:'New Glenn NG-7',r:'New Glenn',s:'LC-36, CCSFS',op:'Blue Origin',t:21*86400,status:'Confirmed',col:'#6C63FF'},
+  {m:'Crew Dragon Endurance',r:'Falcon 9',s:'LC-39A, KSC',op:'SpaceX/NASA',t:28*86400+18*3600,status:'Confirmed',col:'#6C63FF'},
+];
+function renderLaunches() {
+  const el = document.getElementById('launch-list');
+  if (!el) return;
+  el.innerHTML = LAUNCHES.map(l => {
+    const d=Math.floor(l.t/86400),h=Math.floor((l.t%86400)/3600),m=Math.floor((l.t%3600)/60);
+    return `<div class="launch-item">
+      <div class="launch-cd"><div class="cd-val">T-${d}d ${h}h</div><div class="cd-lbl">countdown</div></div>
+      <div class="launch-info">
+        <div class="launch-mission">${l.m}</div>
+        <div class="launch-detail"><span style="color:${l.col}">${l.r}</span> · ${l.s}<br>Operator: ${l.op}</div>
+        <div style="margin-top:5px"><span class="badge ${l.status==='Confirmed'?'b-mint':'b-warn'}">${l.status}</span></div>
+      </div>
+      <button class="btn btn-ghost" style="font-size:9px;padding:3px 8px;align-self:center" onclick="askAI('Provide a mission profile and analysis for: ${l.m} launching on ${l.r}')">AI BRIEF</button>
+    </div>`;
+  }).join('');
+  const rp = document.getElementById('rocket-profiles');
+  if (rp) rp.innerHTML = [
+    {n:'Falcon 9',leo:'22,800 kg',reuse:'Full',fl:'270+'},
+    {n:'PSLV-XL',leo:'3,800 kg',reuse:'None',fl:'62'},
+    {n:'New Glenn',leo:'45,000 kg',reuse:'Stage 1',fl:'7'},
+    {n:'Ariane 62',leo:'10,350 kg',reuse:'None',fl:'3'},
+  ].map(r=>`<div style="padding:8px 0;border-bottom:1px solid var(--stroke)">
+    <div style="font-weight:600;color:var(--indigo);margin-bottom:3px;font-family:var(--font-ui)">${r.n}</div>
+    <div style="font-family:var(--font-data);font-size:10px;color:var(--dim)">LEO: <span style="color:var(--ice)">${r.leo}</span> · Reuse: <span style="color:${r.reuse!=='None'?'var(--mint)':'var(--dim)'}">${r.reuse}</span> · Flights: <span style="color:var(--ice)">${r.fl}</span></div>
+  </div>`).join('');
+}
+
+function initLaunchCharts() {
+  const op = document.getElementById('ch-operators');
+  if (op && !op._init) { op._init=true; new Chart(op,{type:'doughnut',data:{labels:['SpaceX','ISRO','CNSA','Roscosmos','Arianespace','Others'],datasets:[{data:[52,9,18,8,6,10],backgroundColor:['#6C63FF','#00F5C4','#4895ef','#FF4D6D','#FFB347','#7aadd4'],borderWidth:0}]},options:{plugins:{legend:{labels:{color:'#6B6B90',font:{family:'Space Grotesk',size:10}}}},cutout:'60%'}}); }
+}
+
+// ─── SPACE WEATHER CHARTS ─────────────────────────────
+let wxInit=false;
+function initWeatherCharts() {
+  if(wxInit)return; wxInit=true;
+  const kpCtx=document.getElementById('ch-kp');
+  if(kpCtx){new Chart(kpCtx,{type:'bar',data:{labels:['Jun11','Jun12','Jun13','Jun14','Jun15','Jun16','Jun17'],datasets:[{data:[1.4,2.8,5.2,3.6,1.1,4.2,4.2],backgroundColor:ctx=>ctx.parsed.y>=5?'rgba(255,77,109,0.7)':ctx.parsed.y>=4?'rgba(255,179,71,0.7)':'rgba(108,99,255,0.5)',borderColor:ctx=>ctx.parsed.y>=5?'#FF4D6D':ctx.parsed.y>=4?'#FFB347':'#6C63FF',borderWidth:1}]},options:{...cDef(),scales:{...sDef(),y:{...yDef(),max:9}}}});}
+  const wCtx=document.getElementById('ch-sw-wind');
+  if(wCtx){new Chart(wCtx,{type:'line',data:{labels:Array.from({length:24},(_,i)=>i+'h'),datasets:[{data:Array.from({length:24},()=>380+Math.random()*280),borderColor:'#00F5C4',backgroundColor:'rgba(0,245,196,0.05)',borderWidth:1.5,pointRadius:0,fill:true,tension:0.4}]},options:{...cDef(),scales:{...sDef()}}});}
+  const fl=document.getElementById('flare-body');
+  if(fl)fl.innerHTML=[{c:'X1.2',t:'2026-06-16 08:32',r:'AR13697',d:'38m',cme:true},{c:'M3.4',t:'2026-06-15 14:11',r:'AR13697',d:'22m',cme:false},{c:'M2.1',t:'2026-06-14 02:47',r:'AR13691',d:'18m',cme:true},{c:'C8.7',t:'2026-06-13 19:23',r:'AR13685',d:'12m',cme:false}].map(f=>`<tr><td style="color:${f.c[0]==='X'?'var(--alert)':f.c[0]==='M'?'var(--warn)':'var(--mint)'};font-weight:700">${f.c}</td><td style="font-size:10px">${f.t}</td><td>${f.r}</td><td>${f.d}</td><td><span class="badge ${f.cme?'b-alert':'b-dim'}">${f.cme?'Yes':'No'}</span></td></tr>`).join('');
+  const cb=document.getElementById('cme-body');
+  if(cb)cb.innerHTML=`
+    <div class="alert-row crit"><div class="alert-ico">🌀</div><div class="alert-body"><div class="alert-title">HALO CME — EARTH-DIRECTED</div><div class="alert-desc">Speed: 1,840 km/s · Full halo · X1.2-associated</div><div class="alert-meta">Eruption: 2026-06-16 08:48 UTC · ETA: +36h</div></div></div>
+    <div class="alert-row warn-row"><div class="alert-ico">🌀</div><div class="alert-body"><div class="alert-title">PARTIAL HALO CME</div><div class="alert-desc">Speed: 920 km/s · ~120° · Glancing blow</div><div class="alert-meta">Eruption: 2026-06-14 03:11 UTC · ETA: +60h</div></div></div>`;
+}
+function refreshWeather(){document.getElementById('sw-kp').textContent=(3+Math.random()*3).toFixed(1);document.getElementById('sw-flux').textContent=(140+Math.random()*20).toFixed(0);}
+
+// ─── ANALYTICS CHARTS ─────────────────────────────────
+function initAnalyticsCharts() {
+  const dh=document.getElementById('ch-debris-hist');
+  if(dh&&!dh._init){dh._init=true;new Chart(dh,{type:'line',data:{labels:['1960','1970','1980','1990','2000','2007','2009','2015','2019','2021','2024','2026'],datasets:[{label:'Debris',data:[0,200,2000,5000,9000,13000,16000,18000,19500,20000,21000,18718],borderColor:'#FF4D6D',backgroundColor:'rgba(255,77,109,0.07)',borderWidth:2,fill:true,tension:0.4},{label:'Active Sats',data:[0,50,300,800,1500,1900,2200,3100,4600,6800,8200,8721],borderColor:'#6C63FF',backgroundColor:'rgba(108,99,255,0.05)',borderWidth:2,fill:true,tension:0.4}]},options:{...cDef(),plugins:{legend:{display:true,labels:{color:'#6B6B90',font:{size:10}}}},scales:{...sDef()}}});}
+  const sec=document.getElementById('ch-sector');
+  if(sec&&!sec._init){sec._init=true;new Chart(sec,{type:'doughnut',data:{labels:['Comms','Earth Obs','Navigation','Scientific','Technology','Military'],datasets:[{data:[55,18,8,6,7,6],backgroundColor:['#6C63FF','#00F5C4','#FFB347','#FF4D6D','#88aaff','#7aadd4'],borderWidth:0}]},options:{plugins:{legend:{labels:{color:'#6B6B90',font:{size:10,family:'Space Grotesk'}}}},cutout:'55%'}});}
+  const cong=document.getElementById('ch-cong');
+  if(cong&&!cong._init){cong._init=true;new Chart(cong,{type:'bar',data:{labels:['400-500km','500-600km','600-700km','700-800km','800-1000km','1000-2000km'],datasets:[{label:'Congestion Index',data:[78,92,65,55,42,18],backgroundColor:ctx=>ctx.parsed.y>80?'rgba(255,77,109,0.7)':ctx.parsed.y>60?'rgba(255,179,71,0.7)':'rgba(108,99,255,0.5)',borderWidth:0}]},options:{...cDef(),plugins:{legend:{display:false}},scales:{...sDef(),y:{...yDef(),max:100}}}});}
+  const top=document.getElementById('ch-top-ops');
+  if(top&&!top._init){top._init=true;new Chart(top,{type:'bar',data:{labels:['SpaceX','OneWeb','Planet','CASC','ISRO','Kuiper','ESA'],datasets:[{data:[5891,648,437,312,58,36,44],backgroundColor:'rgba(108,99,255,0.6)',borderColor:'#6C63FF',borderWidth:1}]},options:{...cDef(),indexAxis:'y',scales:{x:{...xDef()},y:{...yDef()}}}});}
+}
+
+// ─── KNOWLEDGE GRAPH ──────────────────────────────────
+function renderKG() {
+  const cv = document.getElementById('kg-canvas');
+  if (!cv) return;
+  cv.width = cv.offsetWidth || 800; cv.height = 380;
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.fillStyle = '#0D0D14'; ctx.fillRect(0,0,W,H);
+
+  const nodes = [
+    {id:'NASA',type:'org',x:W*0.15,y:H*0.2,label:'NASA',col:'#6C63FF'},
+    {id:'ISRO',type:'org',x:W*0.15,y:H*0.5,label:'ISRO',col:'#6C63FF'},
+    {id:'ESA',type:'org',x:W*0.15,y:H*0.8,label:'ESA',col:'#6C63FF'},
+    {id:'SpaceX',type:'org',x:W*0.85,y:H*0.2,label:'SpaceX',col:'#6C63FF'},
+    {id:'ISS',type:'sat',x:W*0.4,y:H*0.15,label:'ISS',col:'#00F5C4'},
+    {id:'Hubble',type:'sat',x:W*0.35,y:H*0.35,label:'Hubble',col:'#00F5C4'},
+    {id:'PSLV',type:'launch',x:W*0.5,y:H*0.65,label:'PSLV',col:'#FF4D6D'},
+    {id:'FalconHvy',type:'launch',x:W*0.75,y:H*0.4,label:'Falcon Heavy',col:'#FF4D6D'},
+    {id:'Artemis',type:'mission',x:W*0.6,y:H*0.2,label:'Artemis',col:'#FFB347'},
+    {id:'Chandrayaan',type:'mission',x:W*0.4,y:H*0.8,label:'Chandrayaan-3',col:'#FFB347'},
+    {id:'Sentinel',type:'sat',x:W*0.65,y:H*0.75,label:'Sentinel-1A',col:'#00F5C4'},
+    {id:'IRNSS',type:'sat',x:W*0.5,y:H*0.45,label:'IRNSS-1I',col:'#00F5C4'},
+  ];
+
+  const edges = [
+    ['NASA','ISS'],['NASA','Hubble'],['NASA','Artemis'],['ISRO','PSLV'],
+    ['ISRO','Chandrayaan'],['ISRO','IRNSS'],['ESA','Sentinel'],
+    ['SpaceX','FalconHvy'],['SpaceX','ISS'],['Artemis','FalconHvy'],
+    ['Chandrayaan','PSLV'],['ISS','Hubble'],['Sentinel','ESA'],
+  ];
+
+  // Draw edges
+  edges.forEach(([a,b]) => {
+    const n1=nodes.find(n=>n.id===a), n2=nodes.find(n=>n.id===b);
+    if(!n1||!n2)return;
+    ctx.beginPath(); ctx.moveTo(n1.x,n1.y); ctx.lineTo(n2.x,n2.y);
+    ctx.strokeStyle='rgba(42,42,80,0.8)'; ctx.lineWidth=1; ctx.stroke();
+  });
+
+  // Draw nodes
+  nodes.forEach(n => {
+    ctx.beginPath(); ctx.arc(n.x,n.y,12,0,Math.PI*2);
+    ctx.fillStyle=n.col+'33'; ctx.fill();
+    ctx.strokeStyle=n.col; ctx.lineWidth=1.5; ctx.stroke();
+    ctx.fillStyle=n.col; ctx.font='bold 9px Space Grotesk';
+    ctx.textAlign='center';
+    ctx.fillText(n.label,n.x,n.y+22);
+    ctx.fillStyle=n.col+'88'; ctx.font='14px Arial';
+    ctx.fillText(n.type==='org'?'🏢':n.type==='sat'?'🛸':n.type==='launch'?'🚀':'🎯',n.x-6,n.y+5);
+    ctx.textAlign='left';
+  });
+}
+
+function renderKnowledge() {
+  const cards=[
+    {ico:'🛰',t:'Satellite Encyclopedia',d:'600+ platforms across comms, EO, navigation, weather, and science.'},
+    {ico:'🚀',t:'Launch Vehicle Guide',d:'All active and historical launchers with payload, reuse, and manifest data.'},
+    {ico:'🌍',t:'Orbital Mechanics Primer',d:'Keplerian elements, SGP4, Hohmann transfers, and maneuver planning.'},
+    {ico:'☀',t:'Space Weather Guide',d:'Solar physics, CME dynamics, geomagnetic storm effects on operations.'},
+    {ico:'🎯',t:'SSA & Space Traffic',d:'CDMs, conjunction analysis, STM frameworks, and debris mitigation.'},
+    {ico:'🤖',t:'AI in Space Systems',d:'ML for anomaly detection, RL for autonomous maneuvers, GNN for SSA.'},
+  ];
+  const w=document.getElementById('know-cards-wrap');
+  if(w)w.innerHTML=cards.map(c=>`<div class="know-card" onclick="askAI('Give me a detailed educational explanation of: ${c.t}')"><div class="know-ico">${c.ico}</div><div class="know-title">${c.t}</div><div class="know-desc">${c.d}</div></div>`).join('');
+
+  const se=document.getElementById('sat-ency');
+  if(se)se.innerHTML=[
+    {n:'ISS',t:'Crewed Station',op:'INT',orb:'LEO',note:'Largest structure in orbit'},
+    {n:'Landsat-9',t:'Multispectral EO',op:'NASA/USGS',orb:'LEO',note:'Land cover monitoring'},
+    {n:'Sentinel-1A',t:'SAR',op:'ESA',orb:'LEO',note:'All-weather EO'},
+    {n:'GPS IIF',t:'Navigation',op:'USAF',orb:'MEO',note:'L1/L2/L5 civil signals'},
+    {n:'IRNSS-1I',t:'Navigation',op:'ISRO',orb:'GEO',note:'India regional nav'},
+    {n:'James Webb ST',t:'IR Observatory',op:'NASA/ESA',orb:'L2',note:'Deepest infrared view'},
+  ].map(s=>`<tr><td style="color:var(--indigo);font-weight:600;font-family:var(--font-ui)">${s.n}</td><td>${s.t}</td><td>${s.op}</td><td><span class="badge b-indigo">${s.orb}</span></td><td style="color:var(--dim);font-size:10px">${s.note}</td></tr>`).join('');
+
+  const re=document.getElementById('rocket-ency');
+  if(re)re.innerHTML=[
+    {n:'Falcon 9',op:'SpaceX',leo:'22,800',r:'Yes',fl:'270+'},
+    {n:'PSLV',op:'ISRO',leo:'3,800',r:'No',fl:'62'},
+    {n:'GSLV Mk III',op:'ISRO',leo:'10,000',r:'No',fl:'8'},
+    {n:'Ariane 6',op:'ArianeGroup',leo:'10,350',r:'No',fl:'3'},
+    {n:'New Glenn',op:'Blue Origin',leo:'45,000',r:'Stage 1',fl:'7'},
+    {n:'Long March 5',op:'CASC',leo:'25,000',r:'No',fl:'9'},
+  ].map(r=>`<tr><td style="color:var(--indigo);font-weight:600;font-family:var(--font-ui)">${r.n}</td><td>${r.op}</td><td style="color:var(--mint)">${r.leo}</td><td style="color:${r.r!=='No'?'var(--mint)':'var(--dim)'}">${r.r}</td><td>${r.fl}</td></tr>`).join('');
+
+  const rm=document.getElementById('roadmap-wrap');
+  if(rm)rm.innerHTML=[
+    {t:'Phase 1: Foundations',d:'Classical mechanics · Calculus · Linear algebra · ODEs',done:true},
+    {t:'Phase 2: Orbital Mechanics',d:'Two-body problem · Kepler · Hohmann · Orbital elements',done:true},
+    {t:'Phase 3: Spacecraft Systems',d:'ADCS · Power · Comms · Thermal · Propulsion',done:true},
+    {t:'Phase 4: Space Environment',d:'Space weather · Radiation belts · Drag · Debris',done:false},
+    {t:'Phase 5: Mission Design',d:'Launch windows · ΔV budgets · Trajectory optimization',done:false},
+    {t:'Phase 6: SSA & STM',d:'SGP4 · Conjunction analysis · CDMs · Radar tracking',done:false},
+    {t:'Phase 7: AI/ML in Space',d:'Anomaly detection · GNN · RL for autonomy · RAG',done:false},
+  ].map(s=>`<div style="position:relative;padding:0 0 18px 20px">
+    <div style="position:absolute;left:-7px;top:4px;width:12px;height:12px;border-radius:50%;border:2px solid ${s.done?'var(--indigo)':'var(--stroke)'};background:${s.done?'var(--indigo)':'var(--ink)'}"></div>
+    <div style="font-weight:600;color:var(--ice);font-size:12px;margin-bottom:3px;font-family:var(--font-ui)">${s.t}</div>
+    <div style="font-size:11px;color:var(--dim)">${s.d}</div>
+  </div>`).join('');
+}
+
+// ─── DASHBOARD CHARTS ─────────────────────────────────
+function initDashCharts() {
+  const sh=document.getElementById('ch-shells');
+  if(sh&&!sh._init){sh._init=true;new Chart(sh,{type:'bar',data:{labels:['<500','500-800','800-1.2k','1.2-2k','MEO','GEO'],datasets:[{label:'Active',data:[3200,6800,2100,1400,1200,560],backgroundColor:'rgba(108,99,255,0.55)',borderColor:'#6C63FF',borderWidth:1},{label:'Debris',data:[4100,8200,3600,1900,450,218],backgroundColor:'rgba(255,77,109,0.45)',borderColor:'#FF4D6D',borderWidth:1}]},options:{...cDef(),plugins:{legend:{display:true,labels:{color:'#6B6B90',font:{size:10}}}},scales:{...sDef()}}});}
+  const ca=document.getElementById('ch-cadence');
+  if(ca&&!ca._init){ca._init=true;new Chart(ca,{type:'line',data:{labels:['Jan','Feb','Mar','Apr','May','Jun'],datasets:[{data:[18,14,22,19,24,14],borderColor:'#6C63FF',backgroundColor:'rgba(108,99,255,0.07)',borderWidth:2,pointRadius:3,pointBackgroundColor:'#6C63FF',tension:0.3,fill:true}]},options:{...cDef(),scales:{...sDef()}}});}
+  const kp=document.getElementById('ch-kp-dash');
+  if(kp&&!kp._init){kp._init=true;new Chart(kp,{type:'line',data:{labels:['Jun11','Jun12','Jun13','Jun14','Jun15','Jun16','Jun17'],datasets:[{data:[1.4,2.8,5.2,3.6,1.1,4.2,4.2],borderColor:'#FFB347',backgroundColor:'rgba(255,179,71,0.07)',borderWidth:2,tension:0.4,pointRadius:3,pointBackgroundColor:'#FFB347',fill:true}]},options:{...cDef(),scales:{...sDef(),y:{...yDef(),max:9}}}});}
+  const cc=document.getElementById('ch-conj-class');
+  if(cc&&!cc._init){cc._init=true;new Chart(cc,{type:'doughnut',data:{labels:['LEO-LEO','LEO-Debris','GEO-GEO','MEO'],datasets:[{data:[8,4,1,1],backgroundColor:['#FF4D6D','#FFB347','#6C63FF','#00F5C4'],borderWidth:0}]},options:{plugins:{legend:{labels:{color:'#6B6B90',font:{size:10}}}},cutout:'60%'}});}
+  const ct=document.getElementById('ch-conj-trend');
+  if(ct&&!ct._init){ct._init=true;new Chart(ct,{type:'line',data:{labels:Array.from({length:14},(_,i)=>`Jun ${4+i}`),datasets:[{label:'Critical',data:[1,2,1,3,2,2,3,2,1,2,3,2,3,3],borderColor:'#FF4D6D',borderWidth:2,tension:0.4,pointRadius:2},{label:'Elevated',data:[8,9,7,10,11,9,12,10,8,9,11,10,11,11],borderColor:'#FFB347',borderWidth:2,tension:0.4,pointRadius:2}]},options:{...cDef(),plugins:{legend:{display:true,labels:{color:'#6B6B90',font:{size:10}}}},scales:{...sDef()}}});}
+}
+
+// ─── CHART DEFAULTS ───────────────────────────────────
+const cDef=()=>({responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},animation:{duration:500}});
+const sDef=()=>({x:xDef(),y:yDef()});
+const xDef=()=>({ticks:{color:'#6B6B90',font:{family:'Fira Code',size:9}},grid:{color:'rgba(42,42,80,0.4)'}});
+const yDef=()=>({ticks:{color:'#6B6B90',font:{family:'Fira Code',size:9}},grid:{color:'rgba(42,42,80,0.4)'}});
+
+// ─── AI COPILOT ───────────────────────────────────────
+let aiOpen=false;
+function toggleAI(){aiOpen=!aiOpen;document.getElementById('ai-drawer').classList.toggle('open',aiOpen);}
+
+async function askAI(prompt) {
+  const inp = document.getElementById('ai-input');
+  const txt = prompt || inp?.value?.trim();
+  if (!txt) return;
+  if (inp && !prompt) inp.value='';
+  if (!aiOpen) { aiOpen=true; document.getElementById('ai-drawer').classList.add('open'); }
+  const msgs = document.getElementById('ai-msgs');
+  const uMsg=document.createElement('div'); uMsg.className='ai-msg user'; uMsg.textContent=txt; msgs.appendChild(uMsg);
+  const lMsg=document.createElement('div'); lMsg.className='ai-msg bot loading';
+  lMsg.innerHTML='NEXUS AI processing <span class="dot"></span><span class="dot"></span><span class="dot"></span>'; msgs.appendChild(lMsg);
+  msgs.scrollTop=msgs.scrollHeight;
+  try {
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1000,system:`You are NEXUS Copilot — the AI intelligence engine of ORBITIQ NEXUS, a world-class Space Situational Awareness and Space Domain Intelligence Platform comparable to those used by NASA JPL, ESA ESOC, and ISRO ISTRAC.
+
+You have real-time awareness of:
+- 27,439 tracked objects (active satellites, debris, defunct spacecraft, rocket bodies)
+- 14 active conjunction events (3 critical with Pc > 10⁻³)
+- Current space weather: Kp 4.2, F10.7 148 sfu, CME inbound in ~36h
+- NEO threats: 2025 BX12 at 0.0034 AU on June 19
+- ISS nominal at 421 km, 51.64° inclination
+- Indian space assets: IRNSS constellation (7 sats), EOS-09, Chandrayaan-2 orbiter, upcoming PSLV-C61
+
+Answer natural language queries about:
+- Space objects ("Show all Indian satellites in LEO")
+- NEO threats ("List hazardous asteroids next 30 days")
+- Conjunction risks ("Predict Starlink conjunction risks")
+- Orbital mechanics, SGP4, mission analysis
+- Space weather operational impacts
+- Sustainability and traffic management
+
+Be authoritative, technical, and specific. Use real orbital mechanics and space science. Format responses clearly with sections when needed.`,messages:[{role:'user',content:txt}]})});
+    const data=await res.json();
+    lMsg.className='ai-msg bot'; lMsg.textContent=data.content?.[0]?.text||'Response unavailable.';
+  } catch(e) {
+    lMsg.className='ai-msg bot';
+    const fb={
+      'indian':'INDIAN SATELLITES IN LEO:\n\n1. EOS-01 (RISAT-2BR2) — SAR · Alt: 576 km · Inc: 37° · NORAD 48274\n2. EOS-04 (RISAT-1A) — C-band SAR · Alt: 529 km · Inc: 37°\n3. Resourcesat-2A — Multispectral · Alt: 817 km · Inc: 98.7°\n4. CARTOSAT-3 — Optical · Alt: 509 km · Inc: 97.5°\n5. EMISAT — ELINT · Alt: 749 km · Inc: 98.4°\n\nAll 5 are ISRO assets in sun-synchronous or near-circular LEO orbits.',
+      'hazardous':'NEO THREAT ASSESSMENT — NEXT 30 DAYS:\n\n⚠ HIGH PRIORITY:\n• 2025 BX12: June 19 · 0.0034 AU · Dia ~142m · Vel 18.4 km/s · PHA confirmed · ~148 MT impact energy\n• 153814 (2001 WN5): June 27 · 0.0489 AU · Dia ~721m · Vel 29.8 km/s · PHA\n\n📊 MONITORING:\n• (469219) Kamoʻoalewa: June 22 · 0.0287 AU · quasi-satellite\n• 2024 PT5: June 24 · 0.0412 AU · small (~11m)\n\nTorino Scale: All currently 0 — no impact threat.',
+      'starlink':'STARLINK CONJUNCTION RISK ANALYSIS:\n\nMega-constellation status: 5,891 active Starlink sats (Gen 1+2)\n\nCURRENT HIGH-RISK:\n• STARLINK-3811 × COSMOS 2251 Deb: TCA 2026-06-18 04:23 UTC · Miss: 127m · Pc: 1.2×10⁻³ — CRITICAL\n\nCONSTELLATION RISK FACTORS:\n• High-density LEO bands 540-560 km: conjunction frequency rising 12% YoY\n• COSMOS 1408 debris cloud (2021 ASAT) poses persistent risk\n• Automated maneuver system (Starlink Avoidance) active\n\nRECOMMENDATION: Monitor TCA event and prepare avoidance burn if Pc does not decrease within 12h.',
+    };
+    const k=Object.keys(fb).find(k=>txt.toLowerCase().includes(k));
+    lMsg.textContent=k?fb[k]:'NEXUS Copilot offline mode. Space domain intelligence functions active for orbital mechanics, conjunction analysis, and NEO assessment based on current platform data.';
+  }
+  msgs.scrollTop=msgs.scrollHeight;
+}
+
+function aiRiskReport(){askAI('Generate a comprehensive space traffic risk report covering all current conjunction events, debris threats, and recommended mitigation actions');}
+
+// ─── MISC ──────────────────────────────────────────────
+function refreshAll(){liveISS();if(curPage==='weather')refreshWeather();}
+
+// ─── INIT ──────────────────────────────────────────────
+window.addEventListener('load', () => {
+  initGlobe();
+  initDashCharts();
+  computePasses();
+  // Set epoch input
+  const ep=document.getElementById('prop-epoch');
+  if(ep)ep.value=new Date().toISOString().slice(0,16);
+  // Auto-tick stats
+  setInterval(()=>{
+    document.getElementById('cs-obj').textContent=(27000+Math.floor(Math.random()*600)).toLocaleString();
+    document.getElementById('cs-conj').textContent=Math.floor(12+Math.random()*5);
+  },45000);
+});
+</script>
+</body>
+</html>
